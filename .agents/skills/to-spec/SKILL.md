@@ -1,7 +1,6 @@
 ---
 name: to-spec
-description: 'Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just synthesis
-  of what you''ve already discussed.'
+description: Turn the current conversation into a spec from the decisions already discussed. Draft in chat or deliver to the requested destination when authorized.
 ---
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
@@ -16,9 +15,11 @@ Use the current request and any supplied tracker or domain context. Existing con
 
 Reuse the agreed verification criteria and choose implementation seams within that direction. Ask only when the choice changes the product outcome or domain responsibility.
 
-3. Write the spec using the template below, then publish it to the project issue tracker. Use the configured plan template and status; labels apply only if the configured tracker actually uses them.
+3. Draft the spec in chat by default. No tracker or approval is needed for a draft. Use the template below as a guide. Include the goal, agreed scope, acceptance criteria, verification and any open decisions.
 
-Use the repository plan template as the file structure. The prompts below help identify useful content; they are not a requirement to add every section.
+4. When delivery to a specified destination is authorized, proceed without asking again. Follow its configured template, status and applicable labels. Check for an existing delivery first. Reuse an exact match. Update a different version only when authorized. Create once if no prior delivery exists. Verify the saved content and return its link or identifier.
+
+If the destination is missing or the outcome is uncertain, provide the draft and name the gap. After an interrupted delivery, reconcile with the destination before retrying. Never repost while the outcome is unknown.
 
 <spec-template>
 
