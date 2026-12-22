@@ -1,0 +1,95 @@
+{
+  "retailerId": "market",
+  "expectedEventIds": [
+    "meal-1",
+    "meal-2",
+    "meal-3",
+    "meal-4",
+    "meal-5",
+    "meal-6",
+    "meal-7"
+  ],
+  "events": [
+    {
+      "eventId": "meal-1",
+      "packs": [
+        {
+          "stapleId": "rice",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "eventId": "meal-2",
+      "packs": [
+        {
+          "stapleId": "rice",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "eventId": "meal-3",
+      "packs": [
+        {
+          "stapleId": "rice",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "eventId": "meal-4",
+      "packs": [
+        {
+          "stapleId": "rice",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "eventId": "meal-5",
+      "packs": [
+        {
+          "stapleId": "rice",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "eventId": "meal-6",
+      "packs": [
+        {
+          "stapleId": "rice",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "eventId": "meal-7",
+      "packs": []
+    }
+  ],
+  "household": [
+    {
+      "stapleId": "salt",
+      "quantity": 1
+    }
+  ],
+  "choices": [
+    {
+      "retailerId": "market",
+      "stapleId": "salt",
+      "productId": "sku-17",
+      "scope": "standing",
+      "source": "explicit-confirmation",
+      "substitutionPolicy": "preferred_only"
+    },
+    {
+      "retailerId": "market",
+      "stapleId": "salt",
+      "productId": "sku-28",
+      "scope": "one-shop",
+      "source": "explicit-confirmation"
+    }
+  ]
+}
