@@ -303,9 +303,12 @@ const check = (input: typeof Input.Type) => {
       eventIds: input.expectedEventIds,
       retailerId: input.retailerId,
       review,
+      standing: choices.standing,
     },
   };
 };
+
+export type ConfirmedWeek = NonNullable<ReturnType<typeof check>["confirmed"]>;
 
 export const inspectInputs = (text: string) =>
   Schema.decodeUnknownEffect(Schema.fromJsonString(Input))(
@@ -332,7 +335,7 @@ export const readiness = (text: string, rosterText?: string) =>
   Effect.gen(function* checkRoster() {
     const { brief, confirmed } = yield* inspectInputs(text);
     if (!confirmed || rosterText === undefined) {
-      return brief;
+      return { brief, confirmed };
     }
     const roster = yield* Schema.decodeUnknownEffect(
       Schema.fromJsonString(EventIds)
@@ -361,5 +364,8 @@ export const readiness = (text: string, rosterText?: string) =>
         );
       }
     }
-    return report(gaps, brief.supplied);
+    return {
+      brief: report(gaps, brief.supplied),
+      confirmed: gaps.length ? undefined : confirmed,
+    };
   });
