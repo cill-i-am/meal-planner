@@ -1,4 +1,5 @@
 import {
+  GroceryPreference,
   MealPlan,
   MealPlanSummary,
   MealPlanNotFound,
@@ -18,6 +19,8 @@ import type {
 } from "@meal-planner/household-api";
 import { Effect, Schema } from "effect";
 
+import { GroceryPersistenceFailure } from "./groceries/grocery-preferences.contract.js";
+import type { HouseholdDomainWorkerMethods } from "./household-domain-worker.js";
 import type {
   HouseholdChangeMealPlanInput,
   HouseholdCreateMealPlanInput,
@@ -37,7 +40,10 @@ import type {
   HouseholdPlanningContentGateway,
   HouseholdMealPlanFailure,
 } from "./household.gateway.js";
-import { makeHouseholdPeopleAdmission } from "./rpc/command-envelope.js";
+import {
+  makeHouseholdMemberAdmission,
+  makeHouseholdPeopleAdmission,
+} from "./rpc/command-envelope.js";
 
 type MealPlanDomainFailure =
   | HouseholdDomainFailure
@@ -143,7 +149,8 @@ const decodeMealPlan = (wire: HouseholdMealPlanWire) =>
   decodePlanResponse(MealPlan, wire);
 
 export const makeHouseholdMealPlanGateway = (options: {
-  readonly domain: HouseholdMealPlanDomainPort;
+  readonly domain: HouseholdMealPlanDomainPort &
+    Pick<HouseholdDomainWorkerMethods, "readGroceryPreferences">;
 }) => {
   const decision = (
     method:
@@ -211,6 +218,18 @@ export const makeHouseholdMealPlanGateway = (options: {
           wire === null
             ? Effect.fail(MealPlanNotFound.make({ planId }))
             : decodeMealPlan(wire)
+      ),
+    readGroceryPreferences: ({ principal, query }) =>
+      makeHouseholdMemberAdmission(principal).pipe(
+        Effect.flatMap((admission) =>
+          options.domain.readGroceryPreferences({ admission, query })
+        ),
+        Effect.flatMap(
+          Schema.decodeUnknownEffect(Schema.Array(GroceryPreference))
+        ),
+        Effect.mapError(() =>
+          GroceryPersistenceFailure.make({ operation: "read" })
+        )
       ),
     rejectRevision: (input) => decision("rejectMealPlanRevision", input),
   };

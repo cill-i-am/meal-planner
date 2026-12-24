@@ -7,6 +7,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
+export { householdGroceryPreferences } from "./groceries/grocery-preferences.database-schema.js";
 export { householdPlanningContentVersions } from "./meal-content/household-meal-content.database-schema.js";
 
 export const householdMeta = sqliteTable("household_meta", {

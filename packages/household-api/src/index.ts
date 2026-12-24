@@ -9,6 +9,10 @@ import {
   HttpApiSchema,
 } from "effect/http-api";
 
+import {
+  GroceryReviewPayload,
+  GroceryReviewResponse,
+} from "./grocery-review.js";
 import type { HouseholdCurrentPrincipal } from "./household-principal.js";
 import { HouseholdOrganizationId } from "./household-principal.js";
 import { HouseholdPlanningContentGroup } from "./meal-content-http.js";
@@ -78,6 +82,7 @@ import {
   ProfileVersionPage,
 } from "./profiles.js";
 
+export { ProblemDetails } from "./problem-details.js";
 export {
   SavedRecipeSummary,
   SavedRecipePage,
@@ -285,6 +290,16 @@ export {
   MealPlanRuleViolation,
   MealPlanPersistenceFailure,
 } from "./meal-plan.js";
+export {
+  GroceryPreference,
+  GroceryPreferenceKey,
+  GroceryDelivery,
+  GroceryInputs,
+  GroceryPacks,
+  GroceryReviewPayload,
+  GroceryReviewResponse,
+} from "./grocery-review.js";
+export type { GroceryLine } from "./grocery-review.js";
 export { HouseholdMealPlanSchemaErrors } from "./meal-plan-schema-errors.js";
 
 export const HouseholdStatus = Schema.Struct({
@@ -349,6 +364,16 @@ const MealPlansGroup = HttpApiGroup.make("mealPlans")
       params: { planId: MealPlanId },
       success: HouseholdMealPlanResponse,
     }),
+    HttpApiEndpoint.post(
+      "reviewGroceries",
+      "/v1/meal-plans/:planId/grocery-review",
+      {
+        error: MealPlanMutationErrors,
+        params: { planId: MealPlanId },
+        payload: GroceryReviewPayload,
+        success: GroceryReviewResponse,
+      }
+    ),
     HttpApiEndpoint.post("change", "/v1/meal-plans/:planId/changes", {
       error: MealPlanMutationErrors,
       params: { planId: MealPlanId },

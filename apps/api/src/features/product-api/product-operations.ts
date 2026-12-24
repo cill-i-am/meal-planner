@@ -42,6 +42,7 @@ type OperationId = {
 interface OperationPolicy {
   readonly description: string;
   readonly destructive?: true;
+  readonly readOnly?: true;
   readonly scope?: ProductScope;
   readonly extraScopes?: readonly ProductScope[];
 }
@@ -135,6 +136,11 @@ const policies = {
   "mealPlans.read": {
     description:
       "Read a meal plan, its revision, and proposed or accepted schedule.",
+  },
+  "mealPlans.reviewGroceries": {
+    readOnly: true,
+    description:
+      "Review groceries for one approved week, without changing the plan or contacting a retailer. Read the current plan first. Supply its revision, retailerId, confirmed packs per cooking and meal event (including [] for none), household extras and choices. Saved preferences apply for this family and retailer. Use choices: [] for the usual products, or specify an explicit one-shop exception. Review never saves choices. Use household: [] for no extras. To review a top-up, repeat the same inputs with the returned deliveryForm as delivery. Check each received quantity, remove missing items, add newNeeds and set confirmed to true only after confirmation. Stock and availability remain unknown.",
   },
   "mealPlans.rejectRevision": {
     description:
@@ -353,7 +359,7 @@ export const ProductOperations: readonly ProductOperation[] = Object.values(
       throw new Error(`Missing public operation policy: ${id}`);
     }
     const familyContext = ambientFamilyGroups.has(group.identifier);
-    const readOnly = endpoint.method === "GET";
+    const readOnly = endpoint.method === "GET" || policy.readOnly === true;
     const scopes: ProductScope[] = [
       policy.scope ?? (readOnly ? "meal-planner:read" : "meal-planner:write"),
     ];

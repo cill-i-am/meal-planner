@@ -25,6 +25,7 @@ import type {
   ReturnHouseholdAdultPayload,
   ChangeMealPlanPayload,
   DecideMealPlanPayload,
+  GroceryPreference,
   HouseholdMealPlanPrincipal,
   HouseholdStatus,
   MealPlan,
@@ -48,6 +49,10 @@ import type {
 import type { Effect } from "effect";
 import { Context, Data } from "effect";
 
+import type {
+  GroceryPreferenceQuery,
+  GroceryPersistenceFailure,
+} from "./groceries/grocery-preferences.contract.js";
 import type { HouseholdDomainFailure } from "./household.contract.js";
 import type {
   HouseholdPeopleControlPlaneNotFound,
@@ -76,6 +81,10 @@ export type HouseholdMealPlanFailure =
   | MealPlanVersionConflict;
 
 export interface HouseholdMealPlanGateway {
+  readonly readGroceryPreferences: (input: {
+    readonly principal: HouseholdMealPlanPrincipal;
+    readonly query: GroceryPreferenceQuery;
+  }) => Effect.Effect<readonly GroceryPreference[], GroceryPersistenceFailure>;
   readonly create: (input: {
     readonly payload: MealPlanRequest;
     readonly principal: HouseholdPeoplePrincipal;

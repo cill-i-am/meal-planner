@@ -25,6 +25,7 @@ import {
 import { DelegatedAccess } from "./features/auth/delegated-access.js";
 import { makeCloudflareEmailSender } from "./features/email/index.js";
 import { HealthRoutes } from "./features/health/health.routes.js";
+import { makeGroceryPreferencesRequestLayer } from "./features/households/groceries/grocery-preferences.http.js";
 import { HouseholdDomainWorker } from "./features/households/household-domain-worker.js";
 import {
   makeHouseholdDomainGateway,
@@ -357,6 +358,10 @@ export default class MealPlannerApi extends Cloudflare.Worker<MealPlannerApi>()(
                 householdRequestLayer,
                 householdMealPlanRequestLayer,
                 householdPlanningContentRequestLayer,
+                makeGroceryPreferencesRequestLayer({
+                  domain: householdDomain,
+                  resolver: authenticatedOrganizationResolver,
+                }),
                 makeAgentConversationHttpLayer(agentConversationOptions),
                 makeProductConversationsHttpLayer({
                   conversation: agentConversationOptions,

@@ -74,6 +74,16 @@ import {
   HouseholdPrepareRecipeRecoveryInput as HouseholdPrepareRecipeRecoveryInputSchema,
   HouseholdReadRecipeRecoveryAttemptInput as HouseholdReadRecipeRecoveryAttemptInputSchema,
 } from "./evidence/household-evidence.contract.js";
+import type {
+  GroceryPersistenceFailure,
+  GroceryPreferenceWire,
+  GroceryResolutionWire,
+} from "./groceries/grocery-preferences.contract.js";
+import {
+  GroceryReadInput,
+  GroceryResolveInput,
+  GrocerySaveInput,
+} from "./groceries/grocery-preferences.contract.js";
 import { routeAdmittedHouseholdCommand } from "./household-command-router.js";
 import { HouseholdDomainWorker } from "./household-domain-binding.js";
 import type {
@@ -210,6 +220,24 @@ import { HouseholdAuthorityServicesLive } from "./shared-kernel/authority-servic
 export { HouseholdDomainWorker } from "./household-domain-binding.js";
 
 export interface HouseholdDomainWorkerMethods {
+  readonly readGroceryPreferences: (
+    input: GroceryReadInput
+  ) => Effect.Effect<
+    readonly GroceryPreferenceWire[],
+    HouseholdDomainFailure | GroceryPersistenceFailure
+  >;
+  readonly resolveGroceryPreference: (
+    input: GroceryResolveInput
+  ) => Effect.Effect<
+    GroceryResolutionWire,
+    HouseholdDomainFailure | GroceryPersistenceFailure
+  >;
+  readonly saveGroceryPreference: (
+    input: GrocerySaveInput
+  ) => Effect.Effect<
+    GroceryPreferenceWire,
+    HouseholdDomainFailure | GroceryPersistenceFailure
+  >;
   readonly associateAdultInvitation: (
     input: HouseholdAssociateAdultInvitationInput
   ) => Effect.Effect<
@@ -652,6 +680,27 @@ const HouseholdDomainWorkerRuntime = Effect.gen(function* makeDomainWorker() {
       )
     );
   return {
+    readGroceryPreferences: (input: GroceryReadInput) =>
+      route(
+        GroceryReadInput,
+        input,
+        "resolve_grocery_preference",
+        (household, command) => household.readGroceryPreferences(command)
+      ),
+    resolveGroceryPreference: (input: GroceryResolveInput) =>
+      route(
+        GroceryResolveInput,
+        input,
+        "resolve_grocery_preference",
+        (household, command) => household.resolveGroceryPreference(command)
+      ),
+    saveGroceryPreference: (input: GrocerySaveInput) =>
+      route(
+        GrocerySaveInput,
+        input,
+        "save_grocery_preference",
+        (household, command) => household.saveGroceryPreference(command)
+      ),
     acceptMealPlanRevision: (input: HouseholdDecideMealPlanInput) =>
       route(
         HouseholdDecideMealPlanInputSchema,

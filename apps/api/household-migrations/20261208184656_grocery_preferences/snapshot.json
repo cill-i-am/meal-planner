@@ -1,0 +1,2981 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "id": "c10aeddb-ae21-4e32-a2c4-77d1c9263ed0",
+  "prevIds": ["392cfd93-0c51-4185-8543-8a9ab86d03eb"],
+  "ddl": [
+    {
+      "name": "household_evidence_mutation_receipts",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_evidence_references",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_evidence_stage_executions",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_grocery_preferences",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_import_acquisition_attempts",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_import_batch_items",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_import_batch_outbox",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_import_batches",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_import_evidence_executions",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_import_workflow_admissions",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_interview_profile_receipts",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_meal_plan_mutation_receipts",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_meal_plan_retired_mutation_receipts",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_meal_plan_retired_plans",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_meal_plans",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_member_departure_operations",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_meta",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_outbox",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_people",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_person_account_links",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_person_audits",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_person_creator_associations",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_person_invitation_associations",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_person_mutation_receipts",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_planning_content_versions",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_profile_versions",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_recipe_import_mutation_receipts",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_recipe_import_requests",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_recipe_import_timeline",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_recipe_imports",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_recipe_review_corrections",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_recipe_review_transitions",
+      "entityType": "tables"
+    },
+    {
+      "name": "household_recipes",
+      "entityType": "tables"
+    },
+    {
+      "name": "import_recipe_recovery_attempts",
+      "entityType": "tables"
+    },
+    {
+      "name": "import_terminal_checkpoints",
+      "entityType": "tables"
+    },
+    {
+      "table": "household_evidence_mutation_receipts",
+      "name": "command_digest",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_mutation_receipts",
+      "name": "mutation_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_mutation_receipts",
+      "name": "result_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_references",
+      "name": "availability",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'available'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_references",
+      "name": "byte_length",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_references",
+      "name": "delete_at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_references",
+      "name": "execution_generation",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_references",
+      "name": "intent_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_references",
+      "name": "kind",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_references",
+      "name": "object_key",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_references",
+      "name": "observation_ordinal",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "0",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_references",
+      "name": "observed_at",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_references",
+      "name": "observed_event_action",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_references",
+      "name": "observed_event_time",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_references",
+      "name": "ordinal",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_references",
+      "name": "sha256",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_stage_executions",
+      "name": "acquisition_attempt_generation",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_stage_executions",
+      "name": "claim_json",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_stage_executions",
+      "name": "committed_at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_stage_executions",
+      "name": "completed_at",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_stage_executions",
+      "name": "dispatch_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_stage_executions",
+      "name": "execution_generation",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_stage_executions",
+      "name": "failure_code",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_stage_executions",
+      "name": "input_fingerprint",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_stage_executions",
+      "name": "intent_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_stage_executions",
+      "name": "result_json",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_stage_executions",
+      "name": "stage",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_stage_executions",
+      "name": "started_at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_stage_executions",
+      "name": "state",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_grocery_preferences",
+      "name": "preferred_product_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_grocery_preferences",
+      "name": "retailer_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_grocery_preferences",
+      "name": "staple_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_grocery_preferences",
+      "name": "substitution_policy",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_acquisition_attempts",
+      "name": "acquisition_attempt_generation",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_acquisition_attempts",
+      "name": "attempt_identity",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_acquisition_attempts",
+      "name": "attempt_ordinal",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_acquisition_attempts",
+      "name": "canonical_source_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_acquisition_attempts",
+      "name": "claimed_at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_acquisition_attempts",
+      "name": "execution_generation",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_acquisition_attempts",
+      "name": "intent_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batch_items",
+      "name": "batch_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batch_items",
+      "name": "failure_code",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batch_items",
+      "name": "generation",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batch_items",
+      "name": "idempotency_key",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batch_items",
+      "name": "intent_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batch_items",
+      "name": "item_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batch_items",
+      "name": "ordinal",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batch_items",
+      "name": "source_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batch_items",
+      "name": "status",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batch_outbox",
+      "name": "attempts",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batch_outbox",
+      "name": "batch_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batch_outbox",
+      "name": "generation",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batch_outbox",
+      "name": "item_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batch_outbox",
+      "name": "next_attempt_at_epoch_ms",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batch_outbox",
+      "name": "state",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batches",
+      "name": "actor_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batches",
+      "name": "batch_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batches",
+      "name": "created_at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batches",
+      "name": "idempotency_key_digest",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batches",
+      "name": "organization_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batches",
+      "name": "request_digest",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batches",
+      "name": "status",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batches",
+      "name": "updated_at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_batches",
+      "name": "version",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_evidence_executions",
+      "name": "acquisition_attempt_generation",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_evidence_executions",
+      "name": "acquisition_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_evidence_executions",
+      "name": "command_digest",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_evidence_executions",
+      "name": "committed_at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_evidence_executions",
+      "name": "execution_generation",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_evidence_executions",
+      "name": "intent_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_evidence_executions",
+      "name": "result_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_evidence_executions",
+      "name": "status",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_workflow_admissions",
+      "name": "command_digest",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_workflow_admissions",
+      "name": "committed_at_epoch_ms",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_workflow_admissions",
+      "name": "committed_result_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_workflow_admissions",
+      "name": "dispatch_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_workflow_admissions",
+      "name": "execution_generation",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_workflow_admissions",
+      "name": "import_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_workflow_admissions",
+      "name": "mutation_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_workflow_admissions",
+      "name": "original_trace_json",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_import_workflow_admissions",
+      "name": "workflow_identity",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_interview_profile_receipts",
+      "name": "intent_digest",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_interview_profile_receipts",
+      "name": "mutation_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_interview_profile_receipts",
+      "name": "outcome_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_meal_plan_mutation_receipts",
+      "name": "draft_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_meal_plan_mutation_receipts",
+      "name": "mutation_fingerprint",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_meal_plan_mutation_receipts",
+      "name": "mutation_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_meal_plan_mutation_receipts",
+      "name": "result_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_meal_plan_retired_mutation_receipts",
+      "name": "draft_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_meal_plan_retired_mutation_receipts",
+      "name": "mutation_fingerprint",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_meal_plan_retired_mutation_receipts",
+      "name": "mutation_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_meal_plan_retired_mutation_receipts",
+      "name": "result_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_meal_plan_retired_plans",
+      "name": "draft_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_meal_plan_retired_plans",
+      "name": "plan_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_meal_plan_retired_plans",
+      "name": "request_fingerprint_digest",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_meal_plan_retired_plans",
+      "name": "revision",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_meal_plans",
+      "name": "draft_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_meal_plans",
+      "name": "plan_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_meal_plans",
+      "name": "request_fingerprint_digest",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_meal_plans",
+      "name": "revision",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_member_departure_operations",
+      "name": "actor_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_member_departure_operations",
+      "name": "created_at_epoch_ms",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_member_departure_operations",
+      "name": "execution_generation",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_member_departure_operations",
+      "name": "last_attempt_at_epoch_ms",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_member_departure_operations",
+      "name": "link_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_member_departure_operations",
+      "name": "operation_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_member_departure_operations",
+      "name": "person_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_member_departure_operations",
+      "name": "preparation_mutation_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_member_departure_operations",
+      "name": "reason",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_member_departure_operations",
+      "name": "state",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_member_departure_operations",
+      "name": "updated_at_epoch_ms",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_member_departure_operations",
+      "name": "version",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_meta",
+      "name": "created_at_epoch_ms",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_meta",
+      "name": "organization_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_meta",
+      "name": "singleton_key",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_outbox",
+      "name": "attempts",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_outbox",
+      "name": "dispatch_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_outbox",
+      "name": "exhausted_at_epoch_ms",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_outbox",
+      "name": "next_attempt_at_epoch_ms",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_outbox",
+      "name": "payload_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_outbox",
+      "name": "purpose",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_outbox",
+      "name": "state",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_people",
+      "name": "created_at_epoch_ms",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_people",
+      "name": "display_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_people",
+      "name": "kind",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_people",
+      "name": "lifecycle",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_people",
+      "name": "person_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_people",
+      "name": "updated_at_epoch_ms",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_people",
+      "name": "version",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_account_links",
+      "name": "created_at_epoch_ms",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_account_links",
+      "name": "link_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_account_links",
+      "name": "linkage_subject",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_account_links",
+      "name": "person_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_account_links",
+      "name": "state",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_account_links",
+      "name": "updated_at_epoch_ms",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_account_links",
+      "name": "version",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_audits",
+      "name": "actor_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_audits",
+      "name": "at_epoch_ms",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_audits",
+      "name": "command",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_audits",
+      "name": "next_association_state",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_audits",
+      "name": "next_lifecycle",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_audits",
+      "name": "next_version",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_audits",
+      "name": "operation_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_audits",
+      "name": "person_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_audits",
+      "name": "previous_association_state",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_audits",
+      "name": "previous_lifecycle",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_audits",
+      "name": "sequence",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": true,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_creator_associations",
+      "name": "created_at_epoch_ms",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_creator_associations",
+      "name": "linkage_subject",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_creator_associations",
+      "name": "person_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_creator_associations",
+      "name": "singleton_key",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_invitation_associations",
+      "name": "associated_at_epoch_ms",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_invitation_associations",
+      "name": "consumed_at_epoch_ms",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_invitation_associations",
+      "name": "invitation_digest",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_invitation_associations",
+      "name": "person_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_invitation_associations",
+      "name": "recipient_linkage_subject",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_invitation_associations",
+      "name": "state",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_invitation_associations",
+      "name": "version",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_mutation_receipts",
+      "name": "intent_digest",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_mutation_receipts",
+      "name": "mutation_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_person_mutation_receipts",
+      "name": "result_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_planning_content_versions",
+      "name": "actor_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_planning_content_versions",
+      "name": "intent_digest",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_planning_content_versions",
+      "name": "mutation_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_planning_content_versions",
+      "name": "snapshot_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_planning_content_versions",
+      "name": "version",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_profile_versions",
+      "name": "intent_digest",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_profile_versions",
+      "name": "mutation_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_profile_versions",
+      "name": "person_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_profile_versions",
+      "name": "snapshot_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_profile_versions",
+      "name": "version",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_import_mutation_receipts",
+      "name": "command_digest",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_import_mutation_receipts",
+      "name": "mutation_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_import_mutation_receipts",
+      "name": "result_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_import_requests",
+      "name": "idempotency_key_digest",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_import_requests",
+      "name": "intent_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_import_requests",
+      "name": "request_digest",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_import_timeline",
+      "name": "event_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_import_timeline",
+      "name": "intent_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_import_timeline",
+      "name": "intent_version",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_imports",
+      "name": "action_json",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_imports",
+      "name": "actor_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_imports",
+      "name": "canonical_source_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_imports",
+      "name": "created_at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_imports",
+      "name": "evidence_fingerprint",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_imports",
+      "name": "execution_generation",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_imports",
+      "name": "extraction_fingerprint",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_imports",
+      "name": "intent_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_imports",
+      "name": "intent_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_imports",
+      "name": "recipe_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_imports",
+      "name": "review_json",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_imports",
+      "name": "source_kind",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_imports",
+      "name": "status",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_imports",
+      "name": "submitted_source_url",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_imports",
+      "name": "updated_at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_review_corrections",
+      "name": "action_version",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_review_corrections",
+      "name": "correction_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_review_corrections",
+      "name": "intent_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_review_corrections",
+      "name": "ordinal",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_review_transitions",
+      "name": "intent_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_review_transitions",
+      "name": "transition_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipe_review_transitions",
+      "name": "version",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipes",
+      "name": "import_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipes",
+      "name": "planning_recipe_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipes",
+      "name": "public_recipe_json",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipes",
+      "name": "published_at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipes",
+      "name": "recipe_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_recipes",
+      "name": "version",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_recipe_recovery_attempts",
+      "name": "acquisition_attempt_generation",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_recipe_recovery_attempts",
+      "name": "created_at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_recipe_recovery_attempts",
+      "name": "current_dispatch_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_recipe_recovery_attempts",
+      "name": "current_extraction_fingerprint",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_recipe_recovery_attempts",
+      "name": "evidence_fingerprint",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_recipe_recovery_attempts",
+      "name": "execution_generation",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_recipe_recovery_attempts",
+      "name": "intent_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_recipe_recovery_attempts",
+      "name": "ordinal",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_recipe_recovery_attempts",
+      "name": "predecessor_dispatch_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_recipe_recovery_attempts",
+      "name": "predecessor_extraction_fingerprint",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_recipe_recovery_attempts",
+      "name": "root_dispatch_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_recipe_recovery_attempts",
+      "name": "root_extraction_fingerprint",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_recipe_recovery_attempts",
+      "name": "source_media_sha256",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_recipe_recovery_attempts",
+      "name": "terminal_checkpoint_completed_at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_recipe_recovery_attempts",
+      "name": "transcript_sha256",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_recipe_recovery_attempts",
+      "name": "visual_manifest_sha256",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_terminal_checkpoints",
+      "name": "completed_at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_terminal_checkpoints",
+      "name": "execution_generation",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_terminal_checkpoints",
+      "name": "failure_code",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_terminal_checkpoints",
+      "name": "input_fingerprint",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_terminal_checkpoints",
+      "name": "intent_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_terminal_checkpoints",
+      "name": "ownership_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "import_terminal_checkpoints",
+      "name": "stage",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "household_evidence_references",
+      "name": "household_evidence_reference_kind_unique",
+      "columns": [
+        {
+          "value": "intent_id",
+          "isExpression": false
+        },
+        {
+          "value": "execution_generation",
+          "isExpression": false
+        },
+        {
+          "value": "kind",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "household_import_acquisition_attempts",
+      "name": "household_import_acquisition_attempt_ordinal_unique",
+      "columns": [
+        {
+          "value": "intent_id",
+          "isExpression": false
+        },
+        {
+          "value": "execution_generation",
+          "isExpression": false
+        },
+        {
+          "value": "attempt_ordinal",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "household_import_acquisition_attempts",
+      "name": "household_import_acquisition_generation_unique",
+      "columns": [
+        {
+          "value": "intent_id",
+          "isExpression": false
+        },
+        {
+          "value": "acquisition_attempt_generation",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "household_import_batch_items",
+      "name": "household_import_batch_item_ordinal_unique",
+      "columns": [
+        {
+          "value": "batch_id",
+          "isExpression": false
+        },
+        {
+          "value": "ordinal",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "household_import_batch_items",
+      "name": "household_import_batch_item_key_unique",
+      "columns": [
+        {
+          "value": "batch_id",
+          "isExpression": false
+        },
+        {
+          "value": "idempotency_key",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "household_import_workflow_admissions",
+      "name": "household_import_workflow_execution_unique",
+      "columns": [
+        {
+          "value": "import_id",
+          "isExpression": false
+        },
+        {
+          "value": "execution_generation",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "household_member_departure_operations",
+      "name": "household_departure_preparation_mutation_unique",
+      "columns": [
+        {
+          "value": "preparation_mutation_id",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "household_recipe_imports",
+      "name": "household_recipe_imports_recipe_unique",
+      "columns": [
+        {
+          "value": "recipe_id",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "household_recipe_imports",
+      "name": "household_recipe_imports_live_source_unique",
+      "columns": [
+        {
+          "value": "canonical_source_id",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": "\"household_recipe_imports\".\"canonical_source_id\" IS NOT NULL AND \"household_recipe_imports\".\"status\" IN ('processing', 'requires_action', 'succeeded')",
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "import_recipe_recovery_attempts",
+      "name": "import_recipe_recovery_current_dispatch_unique",
+      "columns": [
+        {
+          "value": "intent_id",
+          "isExpression": false
+        },
+        {
+          "value": "execution_generation",
+          "isExpression": false
+        },
+        {
+          "value": "current_dispatch_id",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "import_recipe_recovery_attempts",
+      "name": "import_recipe_recovery_current_extraction_unique",
+      "columns": [
+        {
+          "value": "intent_id",
+          "isExpression": false
+        },
+        {
+          "value": "execution_generation",
+          "isExpression": false
+        },
+        {
+          "value": "current_extraction_fingerprint",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "household_evidence_references",
+      "name": "household_evidence_references_pk",
+      "columns": ["intent_id", "execution_generation", "ordinal"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_evidence_stage_executions",
+      "name": "household_evidence_stage_executions_pk",
+      "columns": ["intent_id", "execution_generation", "stage"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_grocery_preferences",
+      "name": "household_grocery_preferences_pk",
+      "columns": ["staple_id", "retailer_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_import_evidence_executions",
+      "name": "household_import_evidence_executions_pk",
+      "columns": ["intent_id", "execution_generation"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_meal_plan_mutation_receipts",
+      "name": "household_meal_plan_mutation_receipts_pk",
+      "columns": ["draft_id", "mutation_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_meal_plan_retired_mutation_receipts",
+      "name": "household_meal_plan_retired_mutation_receipts_pk",
+      "columns": ["draft_id", "mutation_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_profile_versions",
+      "name": "household_profile_versions_pk",
+      "columns": ["person_id", "version"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_recipe_import_timeline",
+      "name": "household_recipe_import_timeline_pk",
+      "columns": ["intent_id", "intent_version"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_recipe_review_corrections",
+      "name": "household_recipe_review_corrections_pk",
+      "columns": ["intent_id", "action_version", "ordinal"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_recipe_review_transitions",
+      "name": "household_recipe_review_transitions_pk",
+      "columns": ["intent_id", "version"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "import_recipe_recovery_attempts",
+      "name": "import_recipe_recovery_attempts_pk",
+      "columns": ["intent_id", "execution_generation", "ordinal"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "import_terminal_checkpoints",
+      "name": "import_terminal_checkpoints_pk",
+      "columns": ["intent_id", "execution_generation", "stage", "ownership_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_evidence_mutation_receipts",
+      "name": "household_evidence_mutation_receipts_pk",
+      "columns": ["mutation_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_import_acquisition_attempts",
+      "name": "household_import_acquisition_attempts_pk",
+      "columns": ["attempt_identity"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_import_batch_items",
+      "name": "household_import_batch_items_pk",
+      "columns": ["item_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_import_batch_outbox",
+      "name": "household_import_batch_outbox_pk",
+      "columns": ["item_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_import_batches",
+      "name": "household_import_batches_pk",
+      "columns": ["batch_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_import_workflow_admissions",
+      "name": "household_import_workflow_admissions_pk",
+      "columns": ["mutation_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_interview_profile_receipts",
+      "name": "household_interview_profile_receipts_pk",
+      "columns": ["mutation_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_meal_plan_retired_plans",
+      "name": "household_meal_plan_retired_plans_pk",
+      "columns": ["draft_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_meal_plans",
+      "name": "household_meal_plans_pk",
+      "columns": ["draft_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_member_departure_operations",
+      "name": "household_member_departure_operations_pk",
+      "columns": ["operation_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_meta",
+      "name": "household_meta_pk",
+      "columns": ["singleton_key"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_outbox",
+      "name": "household_outbox_pk",
+      "columns": ["dispatch_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_people",
+      "name": "household_people_pk",
+      "columns": ["person_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_person_account_links",
+      "name": "household_person_account_links_pk",
+      "columns": ["link_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_person_audits",
+      "name": "household_person_audits_pk",
+      "columns": ["sequence"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_person_creator_associations",
+      "name": "household_person_creator_associations_pk",
+      "columns": ["singleton_key"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_person_invitation_associations",
+      "name": "household_person_invitation_associations_pk",
+      "columns": ["invitation_digest"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_person_mutation_receipts",
+      "name": "household_person_mutation_receipts_pk",
+      "columns": ["mutation_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_planning_content_versions",
+      "name": "household_planning_content_versions_pk",
+      "columns": ["version"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_recipe_import_mutation_receipts",
+      "name": "household_recipe_import_mutation_receipts_pk",
+      "columns": ["mutation_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_recipe_import_requests",
+      "name": "household_recipe_import_requests_pk",
+      "columns": ["idempotency_key_digest"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_recipe_imports",
+      "name": "household_recipe_imports_pk",
+      "columns": ["intent_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_recipes",
+      "name": "household_recipes_pk",
+      "columns": ["recipe_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "household_import_batches",
+      "name": "household_import_batches_idempotency_key_digest_unique",
+      "columns": ["idempotency_key_digest"],
+      "nameExplicit": false,
+      "entityType": "uniques"
+    },
+    {
+      "table": "household_import_workflow_admissions",
+      "name": "household_import_workflow_admissions_dispatch_id_unique",
+      "columns": ["dispatch_id"],
+      "nameExplicit": false,
+      "entityType": "uniques"
+    },
+    {
+      "table": "household_import_workflow_admissions",
+      "name": "household_import_workflow_admissions_workflow_identity_unique",
+      "columns": ["workflow_identity"],
+      "nameExplicit": false,
+      "entityType": "uniques"
+    },
+    {
+      "table": "household_meta",
+      "name": "household_meta_organization_id_unique",
+      "columns": ["organization_id"],
+      "nameExplicit": false,
+      "entityType": "uniques"
+    },
+    {
+      "table": "household_person_creator_associations",
+      "name": "household_person_creator_associations_linkage_subject_unique",
+      "columns": ["linkage_subject"],
+      "nameExplicit": false,
+      "entityType": "uniques"
+    },
+    {
+      "table": "household_person_creator_associations",
+      "name": "household_person_creator_associations_person_id_unique",
+      "columns": ["person_id"],
+      "nameExplicit": false,
+      "entityType": "uniques"
+    },
+    {
+      "table": "household_planning_content_versions",
+      "name": "household_planning_content_versions_mutation_id_unique",
+      "columns": ["mutation_id"],
+      "nameExplicit": false,
+      "entityType": "uniques"
+    },
+    {
+      "table": "household_profile_versions",
+      "name": "household_profile_versions_mutation_id_unique",
+      "columns": ["mutation_id"],
+      "nameExplicit": false,
+      "entityType": "uniques"
+    },
+    {
+      "table": "household_recipes",
+      "name": "household_recipes_import_id_unique",
+      "columns": ["import_id"],
+      "nameExplicit": false,
+      "entityType": "uniques"
+    },
+    {
+      "table": "household_grocery_preferences",
+      "name": "grocery_substitution_policy",
+      "value": "\"substitution_policy\" in ('offer_equivalents', 'preferred_only')",
+      "entityType": "checks"
+    },
+    {
+      "table": "household_planning_content_versions",
+      "name": "planning_content_version_positive",
+      "value": "\"version\" >= 1",
+      "entityType": "checks"
+    }
+  ],
+  "renames": []
+}

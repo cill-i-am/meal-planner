@@ -4,6 +4,8 @@ import {
   CreateMealPlanPayload,
   DecideMealPlanPayload,
   HouseholdCreatorBootstrapConflict,
+  GroceryPreference,
+  GroceryReviewResponse,
   HouseholdMealPlanResponse,
   HouseholdOrganizationId,
   HouseholdPeopleRoster,
@@ -32,6 +34,7 @@ import {
   AuthenticatedOrganizationResolver,
   AuthPrincipalResolutionError,
 } from "../auth/auth.principal.js";
+import { GroceryPersistenceFailure } from "./groceries/grocery-preferences.contract.js";
 import { makeHouseholdRequestLayer } from "./household-request-composition.js";
 import type { HouseholdDomainGateway } from "./household.gateway.js";
 import {
@@ -437,6 +440,7 @@ const gatewayWith = (overrides: Partial<HouseholdMealPlanGateway>) => {
     list: () => Effect.die("Unexpected list"),
     proposeRevision: () => Effect.die("Unexpected revision proposal"),
     read: () => Effect.die("Unexpected read"),
+    readGroceryPreferences: () => Effect.die("Unexpected preference read"),
     rejectRevision: () => Effect.die("Unexpected revision rejection"),
     ...overrides,
   });
@@ -495,6 +499,271 @@ describe("household meal-plan HttpApi boundary", () => {
     apps.push(app);
     return app;
   };
+
+  const reviewApp = (
+    readGroceryPreferences: HouseholdMealPlanGateway["readGroceryPreferences"]
+  ) => {
+    const coverage = Array.from({ length: 7 }, (_, index) => ({
+      requirement: {
+        date: `2026-08-${24 + index}`,
+        occasion: "breakfast",
+        personId: "person_00000000-0000-4000-8000-000000000001",
+      },
+      resolution: {
+        _tag: "MealOption",
+        eventId: `event-${index}`,
+        option: { kind: "packaged", optionId: "oats-pack", optionVersion: 1 },
+        quantity: null,
+        rationale: "Breakfast at home.",
+      },
+    }));
+    const plan = Schema.decodeUnknownSync(MealPlan)({
+      ...createdMealPlan,
+      _tag: "Approved",
+      revision: 1,
+      active: { ...createdMealPlan.proposed, coverage },
+    });
+    const app = makeMealPlanApp({
+      gateway: gatewayWith({
+        read: () => Effect.succeed(plan),
+        readGroceryPreferences,
+      }),
+    });
+    const post = (body: Schema.Json) =>
+      app.handler(request(`/v1/meal-plans/${planId}/grocery-review`, body));
+    const review = async (body: Schema.Json) => {
+      const response = await post(body);
+      expect(response.status).toBe(200);
+      return Schema.decodeUnknownSync(GroceryReviewResponse)(
+        await response.json()
+      );
+    };
+    const salt = {
+      stapleId: "salt",
+      retailerId: "tesco",
+      source: "explicit-confirmation",
+    };
+    const input = {
+      expectedRevision: 1,
+      retailerId: "tesco",
+      events: coverage.map(({ resolution }, i) => ({
+        eventId: resolution.eventId,
+        packs: i === 6 ? [] : [{ stapleId: "oats", quantity: 1 }],
+      })),
+      household: [{ stapleId: "salt", quantity: 1 }],
+      choices: [
+        {
+          ...salt,
+          scope: "standing",
+          productId: "sku-17",
+          substitutionPolicy: "preferred_only",
+        },
+        { ...salt, scope: "one-shop", productId: "sku-28" },
+      ],
+    };
+    return { input, post, review, salt };
+  };
+
+  it("uses the family's saved choice and policy only in their intended shop", async () => {
+    const saved = Schema.decodeUnknownSync(GroceryPreference)({
+      retailerId: "tesco",
+      stapleId: "salt",
+      preferredProductId: "sku-17",
+      substitutionPolicy: "preferred_only",
+    });
+    const { input, review, salt } = reviewApp(({ principal, query }) => {
+      expect(principal.organizationId).toBe(organizationId);
+      expect(query).toEqual({
+        retailerId: "tesco",
+        stapleIds: ["oats", "salt"],
+      });
+      return Effect.succeed([saved]);
+    });
+    const usual = { ...input, choices: [] };
+    const normal = await review(usual);
+    const preferred = {
+      _tag: "Preferred",
+      productId: "sku-17",
+      substitutionPolicy: "preferred_only",
+    };
+    expect(normal).toMatchObject({
+      lines: [{ lineId: "oats" }, { lineId: "salt", choice: preferred }],
+    });
+    const once = {
+      ...input,
+      choices: [{ ...salt, scope: "one-shop", productId: "sku-30" }],
+    };
+    const weekly = await review(once);
+    if (weekly.status !== "review-only" || weekly.shop !== "weekly") {
+      throw new Error("Expected a reviewable weekly override");
+    }
+    expect(weekly.lines.at(1)?.choice).toEqual({
+      _tag: "ShopOverride",
+      productId: "sku-30",
+      substitutionPolicy: "preferred_only",
+    });
+    const delivery = { ...weekly.deliveryForm, confirmed: true, received: [] };
+    const topUp = await review({ ...once, delivery });
+    expect(topUp).toMatchObject({
+      shop: "top-up",
+      lines: [{ lineId: "oats" }, { lineId: "salt", choice: preferred }],
+    });
+    expect(await review(usual)).toEqual(normal);
+    const changedPolicy = reviewApp(() =>
+      Effect.succeed([{ ...saved, substitutionPolicy: "offer_equivalents" }])
+    );
+    const stale = await changedPolicy.review({ ...once, delivery });
+    expect(stale).toMatchObject({
+      status: "needs-input",
+      issues: [expect.stringContaining("new delivery form")],
+    });
+    expect(stale).not.toHaveProperty("lines");
+    const inline = {
+      ...salt,
+      scope: "standing",
+      productId: "sku-17",
+      substitutionPolicy: "preferred_only",
+    };
+    expect(await review({ ...input, choices: [inline] })).toMatchObject({
+      lines: [{ lineId: "oats" }, { lineId: "salt", choice: preferred }],
+    });
+    const conflict = await review({
+      ...input,
+      choices: [{ ...inline, substitutionPolicy: "offer_equivalents" }],
+    });
+    expect(conflict).toMatchObject({
+      status: "needs-input",
+      issues: [expect.stringContaining("saved")],
+    });
+    expect(conflict).not.toHaveProperty("lines");
+    const collision = await review({
+      ...input,
+      choices: [
+        { ...salt, stapleId: "oats", scope: "one-shop", productId: "sku-17" },
+      ],
+    });
+    expect(collision).toMatchObject({
+      status: "needs-input",
+      issues: [expect.stringContaining("sku-17")],
+    });
+    expect(collision).not.toHaveProperty("lines");
+  });
+
+  it("asks for missing packs first and never substitutes an empty store for a failed read", async () => {
+    const { input, post, review } = reviewApp(() =>
+      Effect.fail(GroceryPersistenceFailure.make({ operation: "read" }))
+    );
+    const incomplete = await review({
+      ...input,
+      events: input.events.slice(1),
+    });
+    expect(incomplete).toMatchObject({
+      status: "needs-input",
+      issues: [expect.stringContaining("event-0")],
+    });
+    expect(incomplete).not.toHaveProperty("lines");
+    const unavailable = await post({ ...input, choices: [] });
+    expect(unavailable.status).toBe(500);
+    expect(await unavailable.json()).toEqual({
+      code: "internal_error",
+      message: "Household storage is temporarily unavailable.",
+      status: 500,
+    });
+  });
+
+  it("binds the review and confirmed top-up to one approved household week", async () => {
+    const { input, post, review } = reviewApp(() => Effect.succeed([]));
+    const stale = await post({ ...input, expectedRevision: 0 });
+    expect(stale.status).toBe(409);
+    expect(await stale.json()).toMatchObject({
+      reason: "version_conflict",
+      message: expect.stringContaining("Read the current approved week"),
+    });
+    const inventedStock = await post({ ...input, pantryStock: 8 });
+    expect(inventedStock.status).toBe(400);
+    const wrong = await review({
+      ...input,
+      events: [
+        ...input.events.slice(0, 6),
+        { eventId: "wrong-slot", packs: [] },
+      ],
+    });
+    expect(wrong.status).toBe("needs-input");
+    expect(wrong).not.toHaveProperty("lines");
+    const weekly = await review(input);
+    if (weekly.status !== "review-only" || weekly.shop !== "weekly") {
+      throw new Error("Expected weekly review");
+    }
+    expect(weekly.lines).toMatchObject([
+      {
+        lineId: "oats",
+        quantity: { amount: 6 },
+        choice: { _tag: "Unresolved" },
+      },
+      { lineId: "salt", choice: { _tag: "ShopOverride", productId: "sku-28" } },
+    ]);
+    const part = { stapleId: "oats", quantity: 2, lineId: "one" };
+    const delivery = {
+      ...weekly.deliveryForm,
+      confirmed: true,
+      received: [part, { ...part, lineId: "two" }, part],
+    };
+    const repeat = () => review({ ...input, delivery });
+    const topUp = await repeat();
+    expect(topUp).toMatchObject({
+      status: "review-only",
+      shop: "top-up",
+      totalPacks: 3,
+      pantryStock: "unknown",
+      availability: "unknown",
+      lines: [
+        { lineId: "oats", quantity: { amount: 2 } },
+        {
+          lineId: "salt",
+          choice: {
+            _tag: "Preferred",
+            productId: "sku-17",
+            substitutionPolicy: "preferred_only",
+          },
+        },
+      ],
+    });
+    const changed = await review({
+      ...input,
+      household: [{ stapleId: "salt", quantity: 3 }],
+      delivery,
+    });
+    expect(changed.status).toBe("needs-input");
+    expect(changed).not.toHaveProperty("lines");
+    expect(await repeat()).toEqual(topUp);
+    const extras = Array.from({ length: 47 }, (_, i) => ({
+      stapleId: `extra-${i}`,
+      quantity: 1,
+    }));
+    const atLimit = await review({
+      ...input,
+      household: [...input.household, ...extras.slice(1)],
+    });
+    expect(atLimit.status).toBe("review-only");
+    if (atLimit.status === "review-only") {
+      expect(atLimit.lines).toHaveLength(48);
+    }
+    const tooMany = await review({
+      ...input,
+      household: [...input.household, ...extras],
+    });
+    expect(tooMany).toMatchObject({
+      status: "needs-input",
+      issues: [expect.stringContaining("48")],
+    });
+    expect(tooMany).not.toHaveProperty("lines");
+    const tooManyNew = await review({
+      ...input,
+      delivery: { ...delivery, newNeeds: extras },
+    });
+    expect(tooManyNew.status).toBe("needs-input");
+    expect(tooManyNew).not.toHaveProperty("lines");
+  });
 
   it("uses the admitted household people principal for creation and returns a public plan", async () => {
     const admittedInputs: unknown[] = [];

@@ -41,12 +41,13 @@ import {
   toHouseholdMealPlanResponse,
 } from "@meal-planner/household-api";
 import { Effect, Layer, Schema } from "effect";
-import { HttpServerResponse } from "effect/http";
+import { HttpRouter, HttpServerResponse } from "effect/http";
 import { HttpApiBuilder, HttpApiMiddleware } from "effect/http-api";
 import type { HttpApiSchemaError } from "effect/http-api/HttpApiError";
 import * as HttpServerRequest from "effect/http/HttpServerRequest";
 
 import { AuthenticatedOrganizationResolver } from "../auth/auth.principal.js";
+import { reviewGroceries } from "./groceries/review-groceries.js";
 import type {
   HouseholdPeopleGatewayFailure,
   HouseholdMealPlanFailure,
@@ -101,11 +102,12 @@ const mealPlanNotFoundProblem = Schema.decodeUnknownSync(
 });
 
 const mealPlanConflictProblem = (
-  reason: typeof HouseholdMealPlanConflictReason.Type
+  reason: typeof HouseholdMealPlanConflictReason.Type,
+  message = "The meal plan needs review before this change can be saved."
 ) =>
   Schema.decodeUnknownSync(HouseholdMealPlanConflictProblem)({
     code: "meal_plan_conflict",
-    message: "The meal plan needs review before this change can be saved.",
+    message,
     reason,
     status: 409,
   });
@@ -517,7 +519,7 @@ const exposeMealPlanResult = <E extends { readonly _tag: string }, P>(
     Effect.map(toHouseholdMealPlanResponse)
   );
 
-const HouseholdSessionAuthLive = Layer.effect(
+export const HouseholdSessionAuthLive = Layer.effect(
   HouseholdSessionAuth,
   Effect.gen(function* makeHouseholdSessionAuth() {
     const resolver = yield* AuthenticatedOrganizationResolver;
@@ -627,6 +629,34 @@ const HouseholdMealPlanHandlers = HttpApiBuilder.group(
                 ? mealPlanNotFoundProblem
                 : mealPlanInternalProblem
           );
+        })
+      )
+      .handle("reviewGroceries", ({ params, payload }) =>
+        Effect.gen(function* reviewPlanGroceries() {
+          const principal = yield* HouseholdPeopleCurrentPrincipal;
+          const gateway = yield* HouseholdMealPlanGateway;
+          const plan = yield* gateway
+            .read({ planId: params.planId, principal })
+            .pipe(
+              Effect.tapError(observeMealPlanFailure),
+              Effect.mapError(mapMealPlanError)
+            );
+          if (plan.revision !== payload.expectedRevision) {
+            return yield* Effect.fail(
+              mealPlanConflictProblem(
+                "version_conflict",
+                "The meal plan changed. Read the current approved week before reviewing groceries again."
+              )
+            );
+          }
+          const member = yield* HouseholdMealPlanCurrentPrincipal;
+          return yield* reviewGroceries(
+            principal.organizationId,
+            plan,
+            payload,
+            (query) =>
+              gateway.readGroceryPreferences({ principal: member, query })
+          ).pipe(Effect.mapError(() => mealPlanInternalProblem));
         })
       )
       .handle("change", ({ params, payload }) =>
@@ -1098,6 +1128,7 @@ export const HouseholdMealPlanHttpApiLayer = HttpApiBuilder.layer(
   Layer.provide(HouseholdMealPlanHandlers),
   Layer.provide(HouseholdSessionAuthLive),
   Layer.provide(HouseholdMealPlanSchemaErrorsLive),
+  HttpRouter.provideRequest(HouseholdAuthorityServicesLive),
   Layer.provide(HouseholdAuthorityServicesLive)
 );
 

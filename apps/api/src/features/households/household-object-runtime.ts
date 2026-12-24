@@ -70,6 +70,18 @@ import { makeHouseholdEvidenceRepository } from "./evidence/household-evidence.r
 import { ensureHouseholdProvenance } from "./foundation/household-provenance.js";
 import { makeImportWorkflowAdmissionRepository } from "./foundation/import-workflow-admission.repository.js";
 import {
+  GroceryReadInput,
+  GroceryResolveInput,
+  GrocerySaveInput,
+} from "./groceries/grocery-preferences.contract.js";
+import {
+  GroceryPreference,
+  GroceryResolution,
+  GroceryShop,
+  resolveGroceryChoice,
+} from "./groceries/grocery-preferences.model.js";
+import { makeGroceryPreferencesRepository } from "./groceries/grocery-preferences.repository.js";
+import {
   admitMealPlanChange,
   admitMealPlanDecision,
 } from "./household-meal-plan-admission.js";
@@ -212,6 +224,86 @@ export const makeHouseholdObjectRuntime = (
       });
 
     return Effect.succeed({
+      saveGroceryPreference: (untrustedInput: GrocerySaveInput) =>
+        scoped(
+          Effect.gen(function* saveGroceryPreference() {
+            const command = yield* Schema.decodeUnknownEffect(
+              GrocerySaveInput,
+              { onExcessProperty: "error" }
+            )(untrustedInput).pipe(Effect.mapError(invalidInput));
+            yield* requireHouseholdCommandAdmission(
+              command.admission,
+              "save_grocery_preference"
+            );
+            const preference = yield* Schema.decodeUnknownEffect(
+              GroceryPreference,
+              { onExcessProperty: "error" }
+            )(command.preference).pipe(Effect.mapError(invalidInput));
+            const connection = yield* database;
+            yield* ensureHouseholdProvenance(
+              connection,
+              command.admission.organizationId
+            );
+            const saved =
+              yield* makeGroceryPreferencesRepository(connection).save(
+                preference
+              );
+            return yield* Schema.encodeEffect(GroceryPreference)(saved).pipe(
+              Effect.mapError(invalidInput)
+            );
+          })
+        ),
+      readGroceryPreferences: (untrustedInput: GroceryReadInput) =>
+        scoped(
+          Effect.gen(function* readGroceryPreferences() {
+            const command = yield* Schema.decodeUnknownEffect(
+              GroceryReadInput,
+              { onExcessProperty: "error" }
+            )(untrustedInput).pipe(Effect.mapError(invalidInput));
+            yield* requireHouseholdCommandAdmission(
+              command.admission,
+              "resolve_grocery_preference"
+            );
+            const connection = yield* database;
+            yield* ensureHouseholdProvenance(
+              connection,
+              command.admission.organizationId
+            );
+            const preferences = yield* makeGroceryPreferencesRepository(
+              connection
+            ).readMany(command.query);
+            return yield* Schema.encodeEffect(Schema.Array(GroceryPreference))(
+              preferences
+            ).pipe(Effect.mapError(invalidInput));
+          })
+        ),
+      resolveGroceryPreference: (untrustedInput: GroceryResolveInput) =>
+        scoped(
+          Effect.gen(function* resolveGroceryPreference() {
+            const command = yield* Schema.decodeUnknownEffect(
+              GroceryResolveInput,
+              { onExcessProperty: "error" }
+            )(untrustedInput).pipe(Effect.mapError(invalidInput));
+            yield* requireHouseholdCommandAdmission(
+              command.admission,
+              "resolve_grocery_preference"
+            );
+            const shop = yield* Schema.decodeUnknownEffect(GroceryShop, {
+              onExcessProperty: "error",
+            })(command.shop).pipe(Effect.mapError(invalidInput));
+            const connection = yield* database;
+            yield* ensureHouseholdProvenance(
+              connection,
+              command.admission.organizationId
+            );
+            const preference =
+              yield* makeGroceryPreferencesRepository(connection).read(shop);
+            return yield* Schema.encodeEffect(GroceryResolution)({
+              decision: resolveGroceryChoice(shop, preference),
+              preference: preference ?? null,
+            }).pipe(Effect.mapError(invalidInput));
+          })
+        ),
       associateAdultInvitation: (
         untrustedInput: HouseholdAssociateAdultInvitationInput
       ) =>

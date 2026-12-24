@@ -26,8 +26,8 @@ const operation = (name: string) => {
 
 describe("shared public contracts", () => {
   it("keeps the full contract discoverable within Durable Pi tool bounds", () => {
-    expect(ProductOperations).toHaveLength(67);
-    expect(new Set(ProductOperations.map(({ name }) => name)).size).toBe(67);
+    expect(ProductOperations).toHaveLength(68);
+    expect(new Set(ProductOperations.map(({ name }) => name)).size).toBe(68);
     for (const item of ProductOperations) {
       expect(item.name.length).toBeLessThanOrEqual(120);
       expect(
@@ -43,6 +43,32 @@ describe("shared public contracts", () => {
       paths["/v1/recipe-import-intents/{id}/actions/{actionId}/confirm"]?.post
     ).toBeDefined();
     expect(paths["/imports/operator-provider-accounting"]).toBeUndefined();
+  });
+
+  it("offers a family-scoped read-only grocery review on both protocols", () => {
+    const path = "/v1/meal-plans/{planId}/grocery-review";
+    const name = "meal_plans_review_groceries";
+    const scopes = ["meal-planner:read"];
+    const review = operation(name);
+    expect(matchProductOperation("POST", path)).toBe(review);
+    expect(review).toMatchObject({
+      scopes,
+      readOnly: true,
+      familyContext: true,
+    });
+    expect(productOpenApi().paths[path]?.post?.security).toEqual([
+      { mealPlannerOAuth: scopes },
+    ]);
+    const tools = toolDefinitions({
+      permits: (required) => required.every((scope) => scopes.includes(scope)),
+    });
+    expect(tools.find((tool) => tool.name === name)?.annotations).toMatchObject(
+      {
+        readOnlyHint: true,
+        idempotentHint: true,
+        destructiveHint: false,
+      }
+    );
   });
 
   it("requires the same complete private assistant mutation scope on HTTP and MCP", () => {

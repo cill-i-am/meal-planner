@@ -77,6 +77,7 @@ import type {
   HouseholdReadRecipeRecoveryAttemptResult,
 } from "./evidence/household-evidence.contract.js";
 import { HouseholdCreatorLive } from "./family-membership.js";
+import { makeGroceryPreferencesRequestLayer } from "./groceries/grocery-preferences.http.js";
 import type { HouseholdDomainWorkerMethods } from "./household-domain-worker.js";
 import type {
   HouseholdMealPlanWire,
@@ -183,6 +184,33 @@ interface HouseholdApiFixtureEnv {
     readonly put: (key: string, value: string) => Promise<void>;
   };
   readonly HouseholdDomainWorker: {
+    readonly readGroceryPreferences: (
+      input: Parameters<
+        HouseholdDomainWorkerMethods["readGroceryPreferences"]
+      >[0]
+    ) => Promise<
+      Effect.Success<
+        ReturnType<HouseholdDomainWorkerMethods["readGroceryPreferences"]>
+      >
+    >;
+    readonly resolveGroceryPreference: (
+      input: Parameters<
+        HouseholdDomainWorkerMethods["resolveGroceryPreference"]
+      >[0]
+    ) => Promise<
+      Effect.Success<
+        ReturnType<HouseholdDomainWorkerMethods["resolveGroceryPreference"]>
+      >
+    >;
+    readonly saveGroceryPreference: (
+      input: Parameters<
+        HouseholdDomainWorkerMethods["saveGroceryPreference"]
+      >[0]
+    ) => Promise<
+      Effect.Success<
+        ReturnType<HouseholdDomainWorkerMethods["saveGroceryPreference"]>
+      >
+    >;
     readonly admitImportBatch: (
       input: HouseholdAdmitImportBatchInput
     ) => Promise<Schema.Json>;
@@ -1127,6 +1155,10 @@ export default {
                 }),
                 mealPlanLayer,
                 planningContentLayer,
+                makeGroceryPreferencesRequestLayer({
+                  domain: householdDomain,
+                  resolver,
+                }),
                 peopleLayer,
                 makeRecipeImportHttpApiLayer().pipe(
                   Layer.provide(importServices),

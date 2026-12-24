@@ -10431,3 +10431,197 @@ describe("canonical private profile cards", () => {
     connection.socket.close();
   });
 });
+
+describe("household grocery preferences", () => {
+  const request = (
+    urlSuffix: "" | "/resolve",
+    method: "PUT" | "POST",
+    body: Schema.Json,
+    cookie?: string
+  ) => {
+    const headers: Record<string, string> = {
+      "content-type": "application/json",
+    };
+    if (cookie !== undefined) {
+      headers["cookie"] = cookie;
+    }
+    return getRuntime().dispatchFetch(
+      `https://meal-planner.test/v1/grocery-preferences${urlSuffix}`,
+      { body: JSON.stringify(body), headers, method }
+    );
+  };
+
+  const admitHousehold = async (label: string) => {
+    const cookie = await signUp(label);
+    const organization = await createOrganization(`${label} Household`, cookie);
+    const active = await authRequest(
+      "/organization/set-active",
+      { organizationId: organization.id },
+      cookie
+    );
+    expect(active.status).toBe(200);
+    return { cookie, organizationId: organization.id };
+  };
+
+  const seaSalt = { retailerId: "example-market", stapleId: "sea-salt" };
+  const preference = {
+    ...seaSalt,
+    preferredProductId: "fine-sea-salt",
+    substitutionPolicy: "offer_equivalents",
+  };
+  const bothAvailable = [
+    { availability: "available", productId: "fine-sea-salt" },
+    { availability: "available", productId: "flaky-sea-salt" },
+  ];
+
+  it("replays two simulated shops and preserves the preference through restart", async () => {
+    const { cookie } = await admitHousehold("Grocery sea salt");
+    const save = await request("", "PUT", preference, cookie);
+    expect(save.status, await save.clone().text()).toBe(200);
+    expect(await save.json()).toEqual(preference);
+
+    const firstShop = await request(
+      "/resolve",
+      "POST",
+      {
+        ...seaSalt,
+        availability: bothAvailable,
+        overrideProductId: "flaky-sea-salt",
+      },
+      cookie
+    );
+    expect(firstShop.status).toBe(200);
+    expect(await firstShop.json()).toEqual({
+      decision: { _tag: "ShopOverride", productId: "flaky-sea-salt" },
+      preference,
+    });
+
+    await restartRuntime();
+
+    const unavailable = await request(
+      "/resolve",
+      "POST",
+      {
+        ...seaSalt,
+        availability: [
+          { availability: "unavailable", productId: "fine-sea-salt" },
+          { availability: "available", productId: "flaky-sea-salt" },
+        ],
+      },
+      cookie
+    );
+    expect(unavailable.status).toBe(200);
+    expect(await unavailable.json()).toEqual({
+      decision: {
+        _tag: "NeedsChoice",
+        alternatives: ["flaky-sea-salt"],
+        preferredProductId: "fine-sea-salt",
+      },
+      preference,
+    });
+
+    const nextShop = await request(
+      "/resolve",
+      "POST",
+      { ...seaSalt, availability: bothAvailable },
+      cookie
+    );
+    expect(nextShop.status).toBe(200);
+    expect(await nextShop.json()).toEqual({
+      decision: { _tag: "Preferred", productId: "fine-sea-salt" },
+      preference,
+    });
+  });
+
+  it("keeps a second retailer and a different household independent", async () => {
+    const owner = await admitHousehold("Grocery holdout owner");
+    const other = await admitHousehold("Grocery holdout other");
+    const secondRetailer = { ...seaSalt, retailerId: "another-market" };
+    const exactOnly = {
+      ...secondRetailer,
+      preferredProductId: "flaky-sea-salt",
+      substitutionPolicy: "preferred_only",
+    };
+    const firstPreference = await request("", "PUT", preference, owner.cookie);
+    const secondPreference = await request("", "PUT", exactOnly, owner.cookie);
+    expect(firstPreference.status).toBe(200);
+    expect(secondPreference.status).toBe(200);
+
+    const exact = await request(
+      "/resolve",
+      "POST",
+      { ...secondRetailer, availability: bothAvailable },
+      owner.cookie
+    );
+    expect(exact.status).toBe(200);
+    expect(await exact.json()).toEqual({
+      decision: { _tag: "Preferred", productId: "flaky-sea-salt" },
+      preference: exactOnly,
+    });
+
+    const exactUnavailable = await request(
+      "/resolve",
+      "POST",
+      {
+        ...secondRetailer,
+        availability: [
+          { availability: "available", productId: "fine-sea-salt" },
+          { availability: "unavailable", productId: "flaky-sea-salt" },
+        ],
+      },
+      owner.cookie
+    );
+    expect(exactUnavailable.status).toBe(200);
+    expect(await exactUnavailable.json()).toEqual({
+      decision: { _tag: "Unavailable", productId: "flaky-sea-salt" },
+      preference: exactOnly,
+    });
+
+    const otherHousehold = await request(
+      "/resolve",
+      "POST",
+      { ...seaSalt, availability: bothAvailable },
+      other.cookie
+    );
+    expect(otherHousehold.status).toBe(200);
+    expect(await otherHousehold.json()).toEqual({
+      decision: { _tag: "NoPreference" },
+      preference: null,
+    });
+    const foreignWrite = await request(
+      "",
+      "PUT",
+      { ...preference, organizationId: owner.organizationId },
+      other.cookie
+    );
+    const anonymousWrite = await request("", "PUT", preference);
+    expect(foreignWrite.status).toBe(400);
+    expect(anonymousWrite.status).toBe(401);
+
+    const wrongHousehold = await getRuntime().dispatchFetch(
+      "https://meal-planner.test/v1/grocery-preferences/resolve",
+      {
+        body: JSON.stringify({ ...seaSalt, availability: bothAvailable }),
+        headers: {
+          "content-type": "application/json",
+          cookie: other.cookie,
+          "x-meal-planner-household": owner.organizationId,
+        },
+        method: "POST",
+      }
+    );
+    expect(wrongHousehold.status).toBe(401);
+
+    const original = await request(
+      "/resolve",
+      "POST",
+      { ...seaSalt, availability: bothAvailable },
+      owner.cookie
+    );
+    expect(original.status).toBe(200);
+    expect(await original.json()).toEqual({
+      decision: { _tag: "Preferred", productId: "fine-sea-salt" },
+      preference,
+    });
+  });
+});

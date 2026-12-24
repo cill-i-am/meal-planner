@@ -1,35 +1,14 @@
+import {
+  GroceryPreference,
+  GroceryPreferenceKey,
+} from "@meal-planner/household-api";
 import { Schema } from "effect";
 
-const Slug = Schema.String.pipe(
-  Schema.check(
-    Schema.isPattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u),
-    Schema.isMaxLength(80)
-  )
-);
-
-const StapleId = Slug.pipe(Schema.brand("StapleId"));
-const RetailerId = Slug.pipe(Schema.brand("RetailerId"));
-const RetailerProductId = Schema.String.pipe(
-  Schema.check(Schema.isPattern(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/u)),
-  Schema.brand("RetailerProductId")
-);
-const SubstitutionPolicy = Schema.Literals([
-  "offer_equivalents",
-  "preferred_only",
-]);
-
-const GroceryPreferenceKey = Schema.Struct({
-  retailerId: RetailerId,
-  stapleId: StapleId,
-});
-export type GroceryPreferenceKey = typeof GroceryPreferenceKey.Type;
-
-export const GroceryPreference = Schema.Struct({
-  ...GroceryPreferenceKey.fields,
-  preferredProductId: RetailerProductId,
-  substitutionPolicy: SubstitutionPolicy,
-});
-export type GroceryPreference = typeof GroceryPreference.Type;
+export {
+  GroceryPreference,
+  GroceryPreferenceKey,
+} from "@meal-planner/household-api";
+const RetailerProductId = GroceryPreference.fields.preferredProductId;
 
 const ProductAvailability = Schema.Struct({
   availability: Schema.Literals(["available", "unavailable"]),
