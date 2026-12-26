@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { text } from "node:stream/consumers";
 import { parseArgs } from "node:util";
 
-import { Effect } from "effect";
+import * as Effect from "effect/Effect";
 
 import { readiness } from "./check.js";
 import { deliveryForm, reviewDelivery } from "./top-up.js";

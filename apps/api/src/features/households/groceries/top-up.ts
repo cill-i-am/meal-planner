@@ -2,7 +2,7 @@ import type {
   GroceryDelivery,
   GroceryPreference,
 } from "@meal-planner/household-api";
-import { Effect } from "effect";
+import * as Effect from "effect/Effect";
 
 import type { ConfirmedWeek } from "./grocery-brief.js";
 import { resolveGroceryChoice } from "./grocery-preferences.model.js";

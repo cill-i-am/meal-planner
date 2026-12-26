@@ -1,13 +1,13 @@
 import {
   GroceryPreference,
   GroceryPreferenceKey,
-} from "@meal-planner/household-api";
-import { Schema } from "effect";
+} from "@meal-planner/household-api/grocery-review";
+import * as Schema from "effect/Schema";
 
 export {
   GroceryPreference,
   GroceryPreferenceKey,
-} from "@meal-planner/household-api";
+} from "@meal-planner/household-api/grocery-review";
 const RetailerProductId = GroceryPreference.fields.preferredProductId;
 
 const ProductAvailability = Schema.Struct({
