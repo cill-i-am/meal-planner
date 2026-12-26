@@ -10,7 +10,8 @@ import {
 } from "effect/http-api";
 
 import {
-  GroceryReviewPayload,
+  GroceryDelivery,
+  GroceryInputs,
   GroceryReviewResponse,
 } from "./grocery-review.js";
 import type { HouseholdCurrentPrincipal } from "./household-principal.js";
@@ -296,11 +297,17 @@ export {
   GroceryDelivery,
   GroceryInputs,
   GroceryPacks,
-  GroceryReviewPayload,
   GroceryReviewResponse,
 } from "./grocery-review.js";
 export type { GroceryLine } from "./grocery-review.js";
 export { HouseholdMealPlanSchemaErrors } from "./meal-plan-schema-errors.js";
+
+export const GroceryReviewPayload = Schema.Struct({
+  ...GroceryInputs.fields,
+  expectedRevision: DecideMealPlanPayload.fields.expectedRevision,
+  delivery: Schema.optionalKey(GroceryDelivery),
+}).pipe(Schema.annotate({ parseOptions: { onExcessProperty: "error" } }));
+export type GroceryReviewPayload = typeof GroceryReviewPayload.Type;
 
 export const HouseholdStatus = Schema.Struct({
   createdAtEpochMs: Schema.Int.pipe(

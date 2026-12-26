@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 
-import { Effect, Schema, SchemaIssue } from "effect";
+import * as Effect from "effect/Effect";
+import * as Schema from "effect/Schema";
+import * as SchemaIssue from "effect/SchemaIssue";
 
 import type { ConfirmedWeek } from "../../../apps/api/src/features/households/groceries/grocery-brief.js";
 import {
