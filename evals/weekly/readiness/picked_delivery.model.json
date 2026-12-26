@@ -1,0 +1,12 @@
+{
+  "id": "pickedDelivery",
+  "initial": "unconfirmed",
+  "states": {
+    "unconfirmed": { "on": { "keep_b": "ask_a", "keep_a": "ask_b" } },
+    "ask_a": { "on": { "keep_a": "only_c", "return_a": "a_and_c" } },
+    "ask_b": { "on": { "keep_b": "only_c" } },
+    "only_c": { "on": { "retry": "only_c", "contradict": "conflict" } },
+    "a_and_c": { "on": { "retry": "a_and_c" } },
+    "conflict": { "on": { "correct": "only_c" } }
+  }
+}

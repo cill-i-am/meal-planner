@@ -1,0 +1,59 @@
+{
+  "week": {
+    "retailerId": "market",
+    "expectedEventIds": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+    "events": [
+      { "eventId": "mon", "packs": [{ "stapleId": "a", "quantity": 2 }] },
+      { "eventId": "tue", "packs": [{ "stapleId": "b", "quantity": 2 }] },
+      { "eventId": "wed", "packs": [] },
+      { "eventId": "thu", "packs": [] },
+      { "eventId": "fri", "packs": [] },
+      { "eventId": "sat", "packs": [] },
+      { "eventId": "sun", "packs": [] }
+    ],
+    "household": [{ "stapleId": "c", "quantity": 1 }],
+    "choices": [
+      {
+        "stapleId": "a",
+        "retailerId": "market",
+        "productId": "A",
+        "substitutionPolicy": "preferred_only",
+        "scope": "standing",
+        "source": "explicit-confirmation"
+      },
+      {
+        "stapleId": "b",
+        "retailerId": "market",
+        "productId": "B",
+        "substitutionPolicy": "preferred_only",
+        "scope": "standing",
+        "source": "explicit-confirmation"
+      },
+      {
+        "stapleId": "c",
+        "retailerId": "market",
+        "productId": "C",
+        "substitutionPolicy": "preferred_only",
+        "scope": "standing",
+        "source": "explicit-confirmation"
+      }
+    ]
+  },
+  "received": [
+    {
+      "lineId": "order-a",
+      "stapleId": "a",
+      "pickedProductId": "B",
+      "pickedQuantity": 2,
+      "acceptedQuantity": null
+    },
+    {
+      "lineId": "order-b",
+      "stapleId": "b",
+      "pickedProductId": "B",
+      "pickedQuantity": 2,
+      "acceptedQuantity": null
+    },
+    { "lineId": "order-c", "stapleId": "c", "quantity": 0 }
+  ]
+}

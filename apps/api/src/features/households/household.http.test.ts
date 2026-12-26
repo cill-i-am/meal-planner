@@ -503,6 +503,30 @@ describe("household meal-plan HttpApi boundary", () => {
   const reviewApp = (
     readGroceryPreferences: HouseholdMealPlanGateway["readGroceryPreferences"]
   ) => {
+    const option = {
+      kind: "packaged",
+      optionId: "oats-pack",
+      optionVersion: 1,
+    };
+    const time = { _tag: "Known", minutes: 5 };
+    const porridge = {
+      ...option,
+      label: "Porridge",
+      productName: "Oats",
+      productIdentity: null,
+      cover: null,
+      preparation: {
+        handsOnTime: time,
+        elapsedTime: time,
+        requiredEquipment: [],
+        startRequirement: "none",
+        cleanup: "low",
+        attention: "low",
+        substantialCookEvent: "no",
+      },
+      quantity: { _tag: "Known", unit: "item", amount: 1, sourceText: null },
+      substitutionPolicy: "exact_only",
+    };
     const coverage = Array.from({ length: 7 }, (_, index) => ({
       requirement: {
         date: `2026-08-${24 + index}`,
@@ -512,7 +536,7 @@ describe("household meal-plan HttpApi boundary", () => {
       resolution: {
         _tag: "MealOption",
         eventId: `event-${index}`,
-        option: { kind: "packaged", optionId: "oats-pack", optionVersion: 1 },
+        option,
         quantity: null,
         rationale: "Breakfast at home.",
       },
@@ -521,7 +545,15 @@ describe("household meal-plan HttpApi boundary", () => {
       ...createdMealPlan,
       _tag: "Approved",
       revision: 1,
-      active: { ...createdMealPlan.proposed, coverage },
+      active: {
+        ...createdMealPlan.proposed,
+        coverage,
+        pins: {
+          ...createdMealPlan.proposed.pins,
+          content: [option],
+          contentSnapshots: [porridge],
+        },
+      },
     });
     const app = makeMealPlanApp({
       gateway: gatewayWith({
@@ -649,6 +681,37 @@ describe("household meal-plan HttpApi boundary", () => {
     expect(collision).not.toHaveProperty("lines");
   });
 
+  it("asks about the right day for each incomplete meal and accepts an explicit empty answer", async () => {
+    const { input, review } = reviewApp(() => Effect.succeed([]));
+    const missing = await review({
+      ...input,
+      events: [
+        { eventId: "event-2" },
+        ...input.events.slice(3, 6),
+        { eventId: "event-0", packs: [{ stapleId: "oats" }] },
+        ...input.events.slice(1, 2),
+      ],
+    });
+    expect(missing).toMatchObject({
+      status: "needs-input",
+      issues: [
+        expect.stringContaining("“Porridge” on 2026-08-26 (event-2)"),
+        expect.stringContaining(
+          "packs of oats do you need for “Porridge” on 2026-08-24 (event-0)"
+        ),
+        expect.stringContaining("“Porridge” on 2026-08-30 (event-6)"),
+      ],
+    });
+    expect(missing).not.toHaveProperty("lines");
+    expect(missing).not.toHaveProperty("deliveryForm");
+    expect(await review(input)).toMatchObject({
+      status: "review-only",
+      shop: "weekly",
+      totalPacks: 7,
+      pantryStock: "unknown",
+    });
+  });
+
   it("asks for missing packs first and never substitutes an empty store for a failed read", async () => {
     const { input, post, review } = reviewApp(() =>
       Effect.fail(GroceryPersistenceFailure.make({ operation: "read" }))
@@ -669,6 +732,78 @@ describe("household meal-plan HttpApi boundary", () => {
       message: "Household storage is temporarily unavailable.",
       status: 500,
     });
+  });
+
+  it("resumes a delivery across row reordering and rejects changed allocations", async () => {
+    const { input, review } = reviewApp(() => Effect.succeed([]));
+    const week = {
+      ...input,
+      events: input.events.map((event, index) =>
+        index === 0
+          ? {
+              ...event,
+              packs: [
+                ...event.packs,
+                { stapleId: "rice", quantity: 2 },
+                { stapleId: "rice", quantity: 1 },
+              ],
+            }
+          : event
+      ),
+      household: [...input.household, { stapleId: "milk", quantity: 2 }],
+    };
+    const weekly = await review(week);
+    if (weekly.status !== "review-only" || weekly.shop !== "weekly") {
+      throw new Error("Missing delivery form");
+    }
+    const delivery = {
+      ...weekly.deliveryForm,
+      confirmed: true,
+      received: weekly.deliveryForm.received.filter(
+        ({ stapleId }) => stapleId !== "salt"
+      ),
+    };
+    const resumed = {
+      ...week,
+      events: week.events.toReversed().map((event) => ({
+        ...event,
+        packs: event.packs.toReversed(),
+      })),
+      household: week.household.toReversed(),
+      choices: week.choices.toReversed(),
+      delivery,
+    };
+    const remaining = await review({ ...week, delivery });
+    expect(remaining).toMatchObject({
+      shop: "top-up",
+      totalPacks: 1,
+      lines: [
+        { lineId: "salt", choice: { _tag: "Preferred", productId: "sku-17" } },
+      ],
+    });
+    const formFrom79c1f91 = {
+      ...delivery,
+      inputSha256:
+        "ae87be94fd93e3f1ac9a928be06b554e4bacb7878f04d2e6edaeec0c3d683220",
+    };
+    expect(await review({ ...week, delivery: formFrom79c1f91 })).toEqual(
+      remaining
+    );
+    expect(await review(resumed)).toEqual(remaining);
+
+    const moved = await review({
+      ...resumed,
+      events: resumed.events.map(({ packs }, i) => ({
+        eventId: `event-${i}`,
+        packs,
+      })),
+    });
+    expect(moved).toMatchObject({
+      status: "needs-input",
+      issues: [expect.stringContaining("new delivery form")],
+    });
+    expect(moved).not.toHaveProperty("lines");
+    expect(await review(resumed)).toEqual(remaining);
   });
 
   it("binds the review and confirmed top-up to one approved household week", async () => {

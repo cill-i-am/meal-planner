@@ -78,13 +78,21 @@ export const GroceryInputs = Schema.Struct({
 
 const packCount = (minimum: number) =>
   Schema.Int.pipe(Schema.check(Schema.isBetween({ minimum, maximum: 99 })));
-const Received = Schema.Struct({
+const deliveryLine = {
   lineId: Schema.String.pipe(
     Schema.check(Schema.isPattern(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/u))
   ),
   stapleId,
-  quantity: packCount(0),
-});
+};
+const Received = Schema.Union([
+  Schema.Struct({ ...deliveryLine, quantity: packCount(0) }),
+  Schema.Struct({
+    ...deliveryLine,
+    pickedProductId: preferredProductId,
+    pickedQuantity: packCount(1),
+    acceptedQuantity: Schema.NullOr(packCount(0)),
+  }),
+]);
 export const GroceryDelivery = Schema.Struct({
   confirmed: Schema.Boolean,
   retailerId,

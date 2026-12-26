@@ -26,7 +26,19 @@ interface Notes {
   issues: string[];
   supplied: string[];
 }
-const checkMeals = (input: Week, { issues, supplied }: Notes) => {
+const checkMeals = (
+  input: Week,
+  { issues, supplied }: Notes,
+  meals?: ReadonlyMap<string, string>
+) => {
+  const requestPacks = (id: string, fallback: string) => {
+    const meal = meals?.get(id);
+    issues.push(
+      meal
+        ? `Which packs do you need for ${meal}? Give quantities or confirm none.`
+        : fallback
+    );
+  };
   const expected = new Set(input.expectedEventIds);
   if (
     input.expectedEventIds &&
@@ -35,13 +47,21 @@ const checkMeals = (input: Week, { issues, supplied }: Notes) => {
     issues.push("Remove duplicate expectedEventIds.");
   }
   const totals = new Map<StapleId, number>();
-  const record = (label: string, rows: typeof GroceryPacks.Type) => {
+  const record = (
+    label: string,
+    rows: typeof GroceryPacks.Type,
+    meal?: string
+  ) => {
     if (!rows.length) {
       supplied.push(`${label} explicitly needs no packs.`);
     }
     for (const row of rows) {
       if (row.quantity === undefined) {
-        issues.push(`Supply ${label} quantity for ${row.stapleId} in packs.`);
+        issues.push(
+          meal
+            ? `How many packs of ${row.stapleId} do you need for ${meal}?`
+            : `Supply ${label} quantity for ${row.stapleId} in packs.`
+        );
         continue;
       }
       supplied.push(
@@ -60,16 +80,17 @@ const checkMeals = (input: Week, { issues, supplied }: Notes) => {
       issues.push(`Event ${event.eventId} is outside the supplied plan.`);
     }
     if (event.packs) {
-      record(event.eventId, event.packs);
+      record(event.eventId, event.packs, meals?.get(event.eventId));
     } else {
-      issues.push(
+      requestPacks(
+        event.eventId,
         `Confirm packs for ${event.eventId}, including an explicit empty array if none.`
       );
     }
   }
   for (const id of expected) {
     if (!seen.has(id)) {
-      issues.push(`Supply the missing meal event ${id} and its packs.`);
+      requestPacks(id, `Supply the missing meal event ${id} and its packs.`);
     }
   }
   if (input.household) {
@@ -214,7 +235,10 @@ const reviewChoices = (
   return review;
 };
 
-export const prepareWeek = (input: Week) => {
+export const prepareWeek = (
+  input: Week,
+  meals?: ReadonlyMap<string, string>
+) => {
   const issues: string[] = [];
   const supplied: string[] = [];
   if (input.retailerId) {
@@ -235,7 +259,7 @@ export const prepareWeek = (input: Week) => {
     issues.push("Supply choices or confirm an empty array.");
   }
   const notes = { issues, supplied };
-  const totals = checkMeals(input, notes);
+  const totals = checkMeals(input, notes, meals);
   const choices = checkChoices(input, totals, notes);
   return { input, issues, supplied, totals, choices };
 };

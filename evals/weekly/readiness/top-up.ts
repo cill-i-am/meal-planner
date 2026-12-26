@@ -28,6 +28,15 @@ export const reviewDelivery = (
         const [issue] = SchemaIssue.makeFormatterStandardSchemaV1()(
           error.issue
         ).issues;
+        const [section, index, field] = issue?.path ?? [];
+        if (
+          section === "received" &&
+          (field === "pickedProductId" ||
+            field === "pickedQuantity" ||
+            field === "acceptedQuantity")
+        ) {
+          return `Check received.${String(index)}. For a pick replace quantity with pickedProductId, pickedQuantity and acceptedQuantity. Use null until confirmed, then enter a whole number from zero to the amount picked.`;
+        }
         return `Correct the delivery at ${issue?.path?.join(".") || "document"}. Use --delivery-form for the expected fields.`;
       })
     );

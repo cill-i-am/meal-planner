@@ -1,12 +1,15 @@
 import type {
   GroceryLine,
+  GroceryPacks,
   GroceryPreference,
   GroceryReviewPayload,
   GroceryReviewResponse,
   HouseholdOrganizationId,
   MealPlan,
+  MealPlanApproved,
+  MealPlanOptionRef,
 } from "@meal-planner/household-api";
-import { Effect } from "effect";
+import { Effect, Order, Result } from "effect";
 
 import {
   HouseholdCanonicalEncoding,
@@ -38,6 +41,78 @@ const outsidePreview = (retailer: string, count: number) =>
 const tooManyLines = stop([
   "Tesco preview supports at most 48 distinct staples. Review the list before handing it off.",
 ]);
+
+const orderedPacks = (packs: typeof GroceryPacks.Type) =>
+  packs.toSorted(
+    (a, b) =>
+      Order.String(a.stapleId, b.stapleId) ||
+      Order.Number(a.quantity ?? 0, b.quantity ?? 0)
+  );
+
+const orderedWeek = (week: Omit<GroceryReviewPayload, "delivery">) => ({
+  ...week,
+  ...(week.events && {
+    events: week.events
+      .map((event) =>
+        event.packs ? { ...event, packs: orderedPacks(event.packs) } : event
+      )
+      .toSorted(Order.Struct({ eventId: Order.String })),
+  }),
+  ...(week.household && { household: orderedPacks(week.household) }),
+  ...(week.choices && {
+    choices: week.choices.toSorted(
+      (a, b) =>
+        Order.String(a.stapleId, b.stapleId) ||
+        Order.String(a.scope ?? "", b.scope ?? "")
+    ),
+  }),
+});
+
+const optionKey = ({ kind, optionId, optionVersion }: MealPlanOptionRef) =>
+  JSON.stringify([kind, optionId, optionVersion]);
+
+const mealRoster = (plan: MealPlanApproved) => {
+  const labels = new Map(
+    plan.active.pins.contentSnapshots.map((option) => [
+      optionKey(option),
+      option.label,
+    ])
+  );
+  const events = new Map<string, string>();
+  const mealLabel = (
+    eventId: string,
+    date: string,
+    option: MealPlanOptionRef
+  ) => {
+    const label = labels.get(optionKey(option));
+    return `${label ? `“${label}”` : "the meal"} on ${date} (${eventId})`;
+  };
+  for (const { eventId, date, option } of plan.active.cookEvents) {
+    events.set(eventId, `cooking ${mealLabel(eventId, date, option)}`);
+  }
+  const dates = new Set<string>();
+  for (const { requirement, resolution } of plan.active.coverage) {
+    dates.add(requirement.date);
+    if (resolution._tag === "Gap" || resolution._tag === "Flexible") {
+      return Result.fail("Confirm the open meals for this week first.");
+    }
+    if (resolution._tag === "MealOption" && !events.has(resolution.eventId)) {
+      events.set(
+        resolution.eventId,
+        mealLabel(resolution.eventId, requirement.date, resolution.option)
+      );
+    }
+  }
+  const first = Date.parse(plan.request.startDate);
+  for (let day = 0; day < 7; day += 1) {
+    if (
+      !dates.has(new Date(first + day * 86_400_000).toISOString().slice(0, 10))
+    ) {
+      return Result.fail("Confirm meal coverage for all seven days first.");
+    }
+  }
+  return Result.succeed(events);
+};
 
 const reviewLine = (
   week: ConfirmedWeek,
@@ -88,32 +163,17 @@ export const reviewGroceries = Effect.fn("reviewGroceries")(
       return stop(["Select one approved week before reviewing groceries."]);
     }
 
-    const events = new Set(
-      plan.active.cookEvents.map(({ eventId }) => eventId)
-    );
-    const dates = new Set<string>();
-    for (const { requirement, resolution } of plan.active.coverage) {
-      dates.add(requirement.date);
-      if (resolution._tag === "Gap" || resolution._tag === "Flexible") {
-        return stop(["Confirm the open meals for this week first."]);
-      }
-      if (resolution._tag === "MealOption") {
-        events.add(resolution.eventId);
-      }
+    const roster = mealRoster(plan);
+    if (Result.isFailure(roster)) {
+      return stop([roster.failure]);
     }
-    const first = Date.parse(plan.request.startDate);
-    for (let day = 0; day < 7; day += 1) {
-      if (
-        !dates.has(
-          new Date(first + day * 86_400_000).toISOString().slice(0, 10)
-        )
-      ) {
-        return stop(["Confirm meal coverage for all seven days first."]);
-      }
-    }
+    const events = roster.success;
 
     const { delivery, ...weekly } = payload;
-    const prepared = prepareWeek({ ...weekly, expectedEventIds: [...events] });
+    const prepared = prepareWeek(
+      { ...weekly, expectedEventIds: [...events.keys()] },
+      events
+    );
     if (prepared.issues.length || !weekly.retailerId) {
       return stop(prepared.issues);
     }
@@ -137,12 +197,13 @@ export const reviewGroceries = Effect.fn("reviewGroceries")(
     const preferences = saved.filter(({ stapleId }) =>
       prepared.totals.has(stapleId)
     );
-    const source = { organizationId, planId: plan.planId, weekly };
-    const fingerprint = yield* digest.sha256(
-      yield* encoding.encode(
-        preferences.length ? { ...source, preferences } : source
-      )
-    );
+    const fingerprintFor = (input: typeof weekly) => {
+      const source = { organizationId, planId: plan.planId, weekly: input };
+      return encoding
+        .encode(preferences.length ? { ...source, preferences } : source)
+        .pipe(Effect.flatMap(digest.sha256));
+    };
+    const fingerprint = yield* fingerprintFor(orderedWeek(weekly));
     const common = { ...unknowns, retailerId: confirmed.retailerId };
     if (!delivery) {
       if (outsidePreview(confirmed.retailerId, confirmed.review.length)) {
@@ -161,7 +222,15 @@ export const reviewGroceries = Effect.fn("reviewGroceries")(
       } satisfies GroceryReviewResponse;
     }
 
-    return yield* reconcileDelivery(confirmed, fingerprint, delivery).pipe(
+    const currentOrLegacyFingerprint =
+      delivery.inputSha256 === fingerprint
+        ? fingerprint
+        : yield* fingerprintFor(weekly);
+    return yield* reconcileDelivery(
+      confirmed,
+      currentOrLegacyFingerprint,
+      delivery
+    ).pipe(
       Effect.match({
         onFailure: (message) => stop([message]),
         onSuccess: ({ totalPacks, topUp }) =>
