@@ -16,7 +16,7 @@ For a deployment with public origin `https://ceird.app`:
 | API protected-resource metadata | `https://ceird.app/.well-known/oauth-protected-resource/v1` |
 | MCP protected-resource metadata | `https://ceird.app/.well-known/oauth-protected-resource/mcp` |
 
-Configure an MCP client with the MCP address and follow its OAuth connection flow. Better Auth owns dynamic registration, authorization codes, PKCE S256, consent, refresh and revocation. The account owner signs in or creates an account through the browser and explicitly allows the requested access. Passwords, browser cookies and retailer credentials are not MCP arguments.
+Configure an MCP client with the MCP address and follow its OAuth connection flow. Better Auth owns dynamic registration, authorization codes, PKCE S256, consent, refresh and revocation. The account owner signs in with a passkey in the browser and explicitly allows the requested access. Existing accounts can still use their password. Keep passkeys, passwords, browser cookies and retailer credentials out of MCP arguments.
 
 Tokens are bound to their resource. An API token cannot be used at MCP, or vice versa. A current account session, current consent and current household membership are checked at use time. A client name shown at consent is supplied by that client and is not an endorsement.
 
@@ -139,7 +139,7 @@ Private interview transcripts remain private to their participant. Accepting a p
 
 ## Account and Tesco boundaries
 
-The native account HTTP API remains under `/api/auth/`, including email signup/signin, session, signout and password recovery. MCP connection establishment uses those browser flows. The `account_read` tool returns only ID, name, email and email verification status.
+The native account HTTP API remains under `/api/auth/`. For a new account, open `/signup` with your invited email address. Open the setup link within ten minutes and verify the passkey on your device. Review your household invitation separately. Existing users can select **Use an existing password** at `/login` and then **Add a passkey**. Sessions, signout and password recovery remain available. The `account_read` tool returns only ID, name, email and email verification status.
 
 Tesco retains its separate private credential and owner session. Its existing operations are available through both MCP and HTTP, using the same typed operation registry and mutation receipts. The private service exposes `GET /openapi.json` and `POST /v1/<tool-name>`; see [the Tesco interface](../apps/tesco/README.md) for authentication, retry and checkout review requirements. Connecting the general Meal Planner MCP does not grant access to that retailer session. Customer retailer enrollment and tenancy remain separate launch work.
 

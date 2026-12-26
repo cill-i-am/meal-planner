@@ -14,6 +14,7 @@ import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { PrivateOutputUnavailable } from "../private-output/private-output.contract.js";
+import { renderPasskeyEnrollmentMail } from "./auth-mail.js";
 import { makeAlchemyMealPlannerAuth } from "./auth.alchemy.js";
 import type { MealPlannerAuthService } from "./auth.alchemy.js";
 import * as authSchema from "./auth.database-schema.js";
@@ -39,10 +40,18 @@ const testRuntimeContext = RuntimeContext.of({
 });
 const makeAuth = (
   overrides: Partial<
-    Pick<MealPlannerAuthOptions, "outputFence" | "sendPasswordResetEmail">
+    Pick<
+      MealPlannerAuthOptions,
+      | "allowPasswordSignup"
+      | "outputFence"
+      | "delegatedAccessEnabled"
+      | "sendPasskeyEnrollmentEmail"
+      | "sendPasswordResetEmail"
+    >
   > = {}
 ) =>
   makeAlchemyMealPlannerAuth({
+    allowPasswordSignup: true,
     baseURL,
     database: drizzle(testEnv.MealPlannerAuthDatabase),
     outputFence: (_input, canonical) => canonical(),
@@ -91,6 +100,50 @@ const createAccount = (auth: MealPlannerAuthService) =>
     };
   });
 
+const inviteRecipient = (auth: MealPlannerAuthService, email: string) =>
+  Effect.gen(function* invite() {
+    const owner = yield* createAccount(auth);
+    const organization = yield* auth.api
+      .createOrganization({
+        body: {
+          name: "Alchemy cancellation family",
+          slug: crypto.randomUUID(),
+        },
+        headers: owner.headers,
+      })
+      .pipe(
+        Effect.flatMap(
+          Schema.decodeUnknownEffect(
+            Schema.Struct({ id: HouseholdOrganizationId })
+          )
+        )
+      );
+    const invitation = yield* auth.createHouseholdInvitation({
+      body: {
+        email: Schema.decodeUnknownSync(EmailAddress)(email),
+        householdPersonId: Schema.decodeUnknownSync(HouseholdPersonId)(
+          `person_${crypto.randomUUID()}`
+        ),
+        organizationId: organization.id,
+        role: "member",
+      },
+      headers: owner.headers,
+      invitationId: Schema.decodeUnknownSync(InvitationId)(crypto.randomUUID()),
+    });
+    return { owner, invitation };
+  });
+
+const requestOptions = (
+  resource: "register" | "authenticate",
+  headers?: HeadersInit
+) =>
+  new Request(`${baseURL}/api/auth/passkey/generate-${resource}-options`, {
+    headers: {
+      "cf-connecting-ip": "192.0.2.117",
+      ...Object.fromEntries(new Headers(headers)),
+    },
+  });
+
 describe("Alchemy Better Auth on D1", () => {
   beforeAll(async () => {
     await applyD1Migrations(
@@ -102,6 +155,119 @@ describe("Alchemy Better Auth on D1", () => {
   beforeEach(async () => {
     await drizzle(testEnv.MealPlannerAuthDatabase).delete(authSchema.rateLimit);
   });
+
+  it("requires a configured origin and user verification for passkey sign-in", () =>
+    Effect.gen(function* checkPasskeyOrigin() {
+      const auth = yield* makeAuth({ allowPasswordSignup: false });
+      const preview = yield* makeAuth({
+        delegatedAccessEnabled: false,
+        allowPasswordSignup: false,
+      });
+      const options = requestOptions("authenticate");
+      expect((yield* preview.fetchHttpEffect(options.clone())).status).toBe(
+        403
+      );
+      expect(
+        (yield* auth.fetchHttpEffect(
+          requestOptions("authenticate", {
+            origin: "https://another.example.test",
+          })
+        )).status
+      ).toBe(403);
+      expect(
+        (yield* auth.fetchHttpEffect(
+          new Request(
+            "https://another.example.test/api/auth/passkey/generate-authenticate-options"
+          )
+        )).status
+      ).toBe(403);
+      const response = HttpServerResponse.toWeb(
+        yield* auth.fetchHttpEffect(options)
+      );
+      expect(response.status).toBe(200);
+      expect(yield* Effect.promise(() => response.json())).toMatchObject({
+        rpId: "meal-planner.test",
+        userVerification: "required",
+      });
+    }).pipe(
+      Effect.scoped,
+      Effect.provideService(RuntimeContext, testRuntimeContext),
+      Effect.runPromise
+    ));
+
+  it("requires a current invitation and proof of mailbox access before creating an account", () =>
+    Effect.gen(function* checkEnrollment() {
+      const email = `${crypto.randomUUID()}@example.test`;
+      const { owner, invitation } = yield* inviteRecipient(
+        yield* makeAuth(),
+        email
+      );
+      const links: URL[] = [];
+      const auth = yield* makeAuth({
+        allowPasswordSignup: false,
+        sendPasskeyEnrollmentEmail: async (mail) => {
+          expect(mail.email).toBe(email);
+          const rendered = await renderPasskeyEnrollmentMail(mail);
+          expect(rendered.html).toContain(mail.url);
+          expect(rendered.text).toContain(mail.url);
+          links.push(new URL(mail.url));
+        },
+      });
+      const signup = authRequest("/sign-up/email", {
+        email,
+        name: "New member",
+        password: "synthetic-passphrase",
+      });
+      expect((yield* auth.fetchHttpEffect(signup)).status).toBe(400);
+      const requestLink = (address: string) =>
+        auth.fetchHttpEffect(
+          authRequest("/passkey/request-enrollment", {
+            email: address,
+            name: "New member",
+          })
+        );
+      expect((yield* requestLink("no-invite@example.test")).status).toBe(200);
+      expect(links).toHaveLength(0);
+      expect((yield* requestLink(email)).status).toBe(200);
+      expect(links).toHaveLength(1);
+      const [link] = links;
+      if (!link) {
+        return yield* Effect.die("Missing setup link.");
+      }
+      expect(link.origin).toBe(baseURL);
+      expect(link.search).toBe("");
+      expect(link.pathname).toBe("/enroll");
+      const headers = { "x-meal-planner-enrollment": link.hash.slice(1) };
+      expect(
+        (yield* auth.fetchHttpEffect(requestOptions("register"))).status
+      ).toBe(403);
+      const start = () =>
+        auth.fetchHttpEffect(requestOptions("register", headers));
+      const options = HttpServerResponse.toWeb(yield* start());
+      expect(options.status).toBe(200);
+      expect(yield* Effect.promise(() => options.json())).toMatchObject({
+        rp: { id: "meal-planner.test" },
+        authenticatorSelection: {
+          residentKey: "required",
+          userVerification: "required",
+        },
+        user: { name: email },
+      });
+      yield* auth.api.cancelInvitation({
+        body: { invitationId: invitation.id, mutationId: crypto.randomUUID() },
+        headers: owner.headers,
+      });
+      expect((yield* start()).status).toBe(403);
+      const db = drizzle(testEnv.MealPlannerAuthDatabase);
+      const users = yield* Effect.promise(() =>
+        db.select({ email: authSchema.user.email }).from(authSchema.user)
+      );
+      expect(users.some((row) => row.email === email)).toBe(false);
+    }).pipe(
+      Effect.scoped,
+      Effect.provideService(RuntimeContext, testRuntimeContext),
+      Effect.runPromise
+    ));
 
   it("reports an unauthenticated API failure in the Effect error channel", () =>
     Effect.gen(function* typedApiFailure() {
@@ -121,6 +287,7 @@ describe("Alchemy Better Auth on D1", () => {
     Effect.gen(function* restoreDelegatedAlchemyAuthority() {
       const auth = yield* makeAuth();
       const native = makeMealPlannerAuth({
+        allowPasswordSignup: true,
         baseURL,
         database: drizzle(testEnv.MealPlannerAuthDatabase),
         outputFence: (_input, canonical) => canonical(),
@@ -191,38 +358,10 @@ describe("Alchemy Better Auth on D1", () => {
   it("cancels the retained person invitation through the bound Effect API", () =>
     Effect.gen(function* cancelPersonInvitation() {
       const auth = yield* makeAuth();
-      const owner = yield* createAccount(auth);
-      const organization = yield* auth.api
-        .createOrganization({
-          body: {
-            name: "Alchemy cancellation family",
-            slug: crypto.randomUUID(),
-          },
-          headers: owner.headers,
-        })
-        .pipe(
-          Effect.flatMap(
-            Schema.decodeUnknownEffect(
-              Schema.Struct({ id: HouseholdOrganizationId })
-            )
-          )
-        );
-      const invitation = yield* auth.createHouseholdInvitation({
-        body: {
-          email: Schema.decodeUnknownSync(EmailAddress)(
-            "recipient@example.test"
-          ),
-          householdPersonId: Schema.decodeUnknownSync(HouseholdPersonId)(
-            `person_${crypto.randomUUID()}`
-          ),
-          organizationId: organization.id,
-          role: "member",
-        },
-        headers: owner.headers,
-        invitationId: Schema.decodeUnknownSync(InvitationId)(
-          crypto.randomUUID()
-        ),
-      });
+      const { owner, invitation } = yield* inviteRecipient(
+        auth,
+        "recipient@example.test"
+      );
       const canceled = yield* auth.api.cancelInvitation({
         body: {
           invitationId: invitation.id,

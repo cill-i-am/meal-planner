@@ -187,6 +187,7 @@ describe("Family resource persistence in D1", () => {
 
 it("enforces the native auth boundary and retries a partial creator link through the family HTTP API", async () => {
   const auth = makeMealPlannerAuth({
+    allowPasswordSignup: true,
     baseURL: "https://meal-planner.test",
     database,
     outputFence: (_input, canonical) => canonical(),

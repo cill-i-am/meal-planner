@@ -382,6 +382,30 @@ export const oauthClientAssertion = sqliteTable("oauth_client_assertion", {
   expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
 });
 
+export const passkey = sqliteTable(
+  "passkey",
+  {
+    id: text("id").primaryKey(),
+    name: text("name"),
+    publicKey: text("public_key").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    credentialID: text("credential_id").notNull(),
+    counter: integer("counter").notNull(),
+    deviceType: text("device_type").notNull(),
+    backedUp: integer("backed_up", { mode: "boolean" }).notNull(),
+    transports: text("transports"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }),
+    aaguid: text("aaguid"),
+  },
+  (table) => [
+    index("passkey_userId_idx").on(table.userId),
+    // An assertion must identify one credential across all accounts.
+    uniqueIndex("passkey_credentialID_uidx").on(table.credentialID),
+  ],
+);
+
 export const authRelations = defineRelationsPart(
   {
     user,
@@ -401,9 +425,14 @@ export const authRelations = defineRelationsPart(
     oauthAccessToken,
     oauthConsent,
     oauthClientAssertion,
+    passkey,
   },
   (r) => ({
     user: {
+      passkeys: r.many.passkey({
+        from: r.user.id,
+        to: r.passkey.userId,
+      }),
       oauthClients: r.many.oauthClient({
         from: r.user.id,
         to: r.oauthClient.userId,
@@ -559,6 +588,12 @@ export const authRelations = defineRelationsPart(
       oauthRefreshToken: r.one.oauthRefreshToken({
         from: r.oauthAccessToken.refreshId,
         to: r.oauthRefreshToken.id,
+      }),
+    },
+    passkey: {
+      user: r.one.user({
+        from: r.passkey.userId,
+        to: r.user.id,
       }),
     },
     oauthConsent: {

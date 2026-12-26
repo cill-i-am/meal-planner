@@ -740,6 +740,7 @@ export default {
       Effect.scoped(
         Effect.gen(function* scopedHouseholdApiRequest() {
           const auth = yield* makeAlchemyMealPlannerAuth({
+            allowPasswordSignup: true,
             baseURL,
             database: drizzle(env.MealPlannerAuthDatabase),
             outputFence: makeAuthOutputFence(env.PrivateOutputMutations),

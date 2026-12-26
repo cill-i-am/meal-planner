@@ -55,6 +55,7 @@ const makeFixture = () => {
   };
   const database = drizzle(testEnv.MealPlannerAuthDatabase);
   const auth = makeMealPlannerAuth({
+    allowPasswordSignup: true,
     baseURL,
     database,
     outputFence,

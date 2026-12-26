@@ -78,6 +78,7 @@ describe("Better Auth D1 control plane", () => {
     const database = drizzle(testEnv.MealPlannerAuthDatabase);
     const mails: string[] = [];
     const auth = makeMealPlannerAuth({
+      allowPasswordSignup: true,
       baseURL,
       database,
       outputFence: (_input, canonical) => canonical(),
@@ -203,6 +204,7 @@ describe("Better Auth D1 control plane", () => {
   it("uses real single-use reset tokens with generic confirmation and session revocation", async () => {
     const mails: { email: string; url: string }[] = [];
     const auth = makeMealPlannerAuth({
+      allowPasswordSignup: true,
       baseURL,
       database: drizzle(testEnv.MealPlannerAuthDatabase),
       outputFence: (_input, canonical) => canonical(),
@@ -296,6 +298,7 @@ describe("Better Auth D1 control plane", () => {
     async (decision) => {
       const database = drizzle(testEnv.MealPlannerAuthDatabase);
       const auth = makeMealPlannerAuth({
+        allowPasswordSignup: true,
         baseURL,
         database,
         outputFence: (_input, canonical) => canonical(),
@@ -445,6 +448,7 @@ describe("Better Auth D1 control plane", () => {
   it("signs up, resolves a session, and creates an active household organization", async () => {
     const database = drizzle(testEnv.MealPlannerAuthDatabase);
     const auth = makeMealPlannerAuth({
+      allowPasswordSignup: true,
       baseURL,
       database,
       outputFence: (_input, canonical) => canonical(),
@@ -529,6 +533,7 @@ describe("Better Auth D1 control plane", () => {
   it("preserves the server's retained invitation id without exposing core ID input", async () => {
     const database = drizzle(testEnv.MealPlannerAuthDatabase);
     const auth = makeMealPlannerAuth({
+      allowPasswordSignup: true,
       baseURL,
       database,
       outputFence: (_input, canonical) => canonical(),
@@ -623,6 +628,7 @@ describe("Better Auth D1 control plane", () => {
   it("rejects an active organization id without a matching membership", async () => {
     const database = drizzle(testEnv.MealPlannerAuthDatabase);
     const auth = makeMealPlannerAuth({
+      allowPasswordSignup: true,
       baseURL,
       database,
       outputFence: (_input, canonical) => canonical(),
@@ -687,6 +693,7 @@ describe("Better Auth D1 control plane", () => {
   it("keeps membership changes behind the controlled API and disables organization deletion", async () => {
     const database = drizzle(testEnv.MealPlannerAuthDatabase);
     const auth = makeMealPlannerAuth({
+      allowPasswordSignup: true,
       baseURL,
       database,
       outputFence: (_input, canonical) => canonical(),
