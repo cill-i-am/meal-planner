@@ -108,11 +108,25 @@ export const productToolRequest = (
     })
   );
 
-export const productToolSchema = (operation: ProductOperation) => {
+const makeToolSchema = (operation: ProductOperation) => {
   const document = Schema.toJsonSchemaDocument(inputFor(operation));
   return {
     ...document.schema,
     $defs: document.definitions,
     type: "object" as const,
   };
+};
+
+const toolSchemas = new WeakMap<
+  ProductOperation,
+  ReturnType<typeof makeToolSchema>
+>();
+
+export const productToolSchema = (operation: ProductOperation) => {
+  let schema = toolSchemas.get(operation);
+  if (schema === undefined) {
+    schema = makeToolSchema(operation);
+    toolSchemas.set(operation, schema);
+  }
+  return structuredClone(schema);
 };
