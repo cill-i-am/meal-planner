@@ -38,6 +38,7 @@ beforeAll(async () => {
 
 it("reads only the recipient's invitation through the typed HTTP route", async () => {
   const auth = makeMealPlannerAuth({
+    allowPasswordSignup: true,
     baseURL,
     database: drizzle(testEnv.MealPlannerAuthDatabase),
     outputFence: (_input, canonical) => canonical(),

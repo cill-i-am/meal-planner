@@ -38,6 +38,12 @@ import {
 } from "./delegated-access.js";
 import { invitationViewPlugin } from "./invitation-view.js";
 import { oauthLifecyclePaths } from "./oauth-lifecycle.js";
+import {
+  allowsPasskeyRequest,
+  enrollmentPlugin,
+  mealPlannerPasskeys,
+} from "./passkey.js";
+import type { EnrollmentMail } from "./passkey.js";
 
 const parseEmailAddress = Schema.decodeUnknownSync(EmailAddress);
 const parseOptionalEmailAddress = Schema.decodeUnknownOption(EmailAddress);
@@ -71,6 +77,8 @@ export type MealPlannerAuthConfiguration = Omit<
     ReturnType<typeof atomicOrganization<{ schema: typeof invitationSchema }>>,
     ReturnType<typeof oauthProvider>,
     ReturnType<typeof delegatedAccessPlugin>,
+    ReturnType<typeof enrollmentPlugin>,
+    ReturnType<typeof mealPlannerPasskeys>,
   ];
 };
 type AuthCore = Auth<MealPlannerAuthConfiguration>;
@@ -93,6 +101,9 @@ export type MealPlannerAuth = AuthCore & {
 };
 
 export interface MealPlannerAuthOptions {
+  /** Used only by local fixtures that seed legacy credential accounts. */
+  readonly allowPasswordSignup?: boolean;
+  readonly sendPasskeyEnrollmentEmail?: (mail: EnrollmentMail) => Promise<void>;
   readonly delegatedAccessEnabled?: boolean;
   readonly sendPasswordResetEmail?: (mail: PasswordResetMail) => Promise<void>;
   readonly outputFence: AuthOutputFence;
@@ -111,6 +122,8 @@ export interface MealPlannerAuthOptions {
 export const makeMealPlannerAuthConfiguration = ({
   baseURL,
   delegatedAccessEnabled = true,
+  allowPasswordSignup = false,
+  sendPasskeyEnrollmentEmail,
   database,
   outputFence,
   schema,
@@ -171,6 +184,7 @@ export const makeMealPlannerAuthConfiguration = ({
   };
   const atomicStore = makeAuthAtomicStore(authDatabase, guardedFence);
   const emailAndPassword: NonNullable<BetterAuthOptions["emailAndPassword"]> = {
+    disableSignUp: !allowPasswordSignup,
     enabled: true,
     resetPasswordTokenExpiresIn: 3600,
     revokeSessionsOnPasswordReset: true,
@@ -197,6 +211,8 @@ export const makeMealPlannerAuthConfiguration = ({
         (input) => revokeUnusedOAuthCodes(authDatabase(), input)
       ),
     disabledPaths: [
+      "/passkey/delete-passkey",
+      "/passkey/update-passkey",
       "/organization/create",
       "/organization/update",
       "/organization/leave",
@@ -206,6 +222,16 @@ export const makeMealPlannerAuthConfiguration = ({
     emailAndPassword,
     hooks: {
       before: createAuthMiddleware((ctx) => {
+        if (
+          ctx.path.startsWith("/passkey/") &&
+          (!delegatedAccessEnabled ||
+            !allowsPasskeyRequest(ctx.request, baseURL))
+        ) {
+          throw new APIError("FORBIDDEN", {
+            code: "PASSKEY_ORIGIN",
+            message: "Use the configured Meal Planner site.",
+          });
+        }
         let field: "email" | "newEmail" | undefined;
         if (ctx.path === "/change-email") {
           field = "newEmail";
@@ -246,6 +272,8 @@ export const makeMealPlannerAuthConfiguration = ({
       ),
       oauthProvider(oauthOptions),
       delegatedAccessPlugin(oauthOptions),
+      enrollmentPlugin(baseURL, sendPasskeyEnrollmentEmail),
+      mealPlannerPasskeys(baseURL),
     ],
     rateLimit: { enabled: true, storage: "database" },
     secret,

@@ -34,6 +34,7 @@ const requestedScope = "meal-planner:read offline_access";
 const database = () => drizzle(testEnv.MealPlannerAuthDatabase);
 const makeAuth = () =>
   makeMealPlannerAuth({
+    allowPasswordSignup: true,
     baseURL,
     database: database(),
     outputFence: (_input, canonical) => canonical(),
@@ -792,6 +793,7 @@ describe("native OAuth delegated access", () => {
       return canonical();
     };
     const auth = makeMealPlannerAuth({
+      allowPasswordSignup: true,
       baseURL,
       database: database(),
       outputFence,
@@ -954,6 +956,7 @@ describe("native OAuth delegated access", () => {
       return result;
     };
     const auth = makeMealPlannerAuth({
+      allowPasswordSignup: true,
       baseURL,
       database: database(),
       outputFence,
@@ -1169,6 +1172,7 @@ describe("native OAuth delegated access", () => {
     async (path) => {
       let blockedIntent: string | undefined;
       const auth = makeMealPlannerAuth({
+        allowPasswordSignup: true,
         baseURL,
         database: database(),
         outputFence: (input, canonical) => {
@@ -1370,6 +1374,7 @@ describe("native OAuth delegated access", () => {
   it("keeps preview cookie accounts usable while delegated access is disabled without a canonical origin", async () => {
     const previewOrigin = "https://unconfigured-preview.example.test";
     const auth = makeMealPlannerAuth({
+      allowPasswordSignup: true,
       baseURL: previewOrigin,
       database: database(),
       delegatedAccessEnabled: false,

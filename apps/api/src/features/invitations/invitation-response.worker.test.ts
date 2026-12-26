@@ -38,6 +38,7 @@ beforeAll(() =>
 );
 it("resumes a saved acceptance after a failed household link and rejects another account", async () => {
   const auth = makeMealPlannerAuth({
+    allowPasswordSignup: true,
     baseURL: "https://meal-planner.test",
     database: drizzle(testEnv.MealPlannerAuthDatabase),
     outputFence: (_input, canonical) => canonical(),

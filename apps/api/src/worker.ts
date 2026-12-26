@@ -15,7 +15,10 @@ import {
 } from "./agent-conversations.js";
 import { makeAuthFamilyHttpLayer } from "./auth-family.js";
 import { agentConversationBindings } from "./features/agent-conversations/conversation-binding.js";
-import { renderPasswordResetMail } from "./features/auth/auth-mail.js";
+import {
+  renderPasskeyEnrollmentMail,
+  renderPasswordResetMail,
+} from "./features/auth/auth-mail.js";
 import { makeAlchemyMealPlannerAuth } from "./features/auth/auth.alchemy.js";
 import * as authSchema from "./features/auth/auth.database-schema.js";
 import {
@@ -238,6 +241,11 @@ export default class MealPlannerApi extends Cloudflare.Worker<MealPlannerApi>()(
           emailSenderAddress
         );
         const auth = yield* makeAlchemyMealPlannerAuth({
+          allowPasswordSignup: publicOrigin === "http://localhost:4399",
+          ...(emailDeliveryEnabled && {
+            sendPasskeyEnrollmentEmail: async (mail) =>
+              sendEmail(await renderPasskeyEnrollmentMail(mail)),
+          }),
           baseURL: requestOrigin,
           database: authDatabase,
           delegatedAccessEnabled: publicOrigin !== "",

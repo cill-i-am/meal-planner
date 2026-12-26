@@ -40,6 +40,7 @@ const makeFixture = (
 ) => {
   const db = database();
   const native = makeMealPlannerAuth({
+    allowPasswordSignup: true,
     baseURL,
     database: db,
     outputFence: (_input, canonical) => canonical(),

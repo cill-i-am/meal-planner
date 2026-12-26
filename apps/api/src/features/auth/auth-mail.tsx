@@ -10,6 +10,29 @@ import {
   noteStyle,
   renderEmail,
 } from "../email/index.js";
+import type { EnrollmentMail } from "./passkey.js";
+
+export const renderPasskeyEnrollmentMail = (mail: EnrollmentMail) =>
+  renderEmail({
+    element: (
+      <EmailFrame preview="Finish setting up your Meal Planner passkey">
+        <Heading className="email-heading" style={headingStyle}>
+          Create your passkey
+        </Heading>
+        <Text style={bodyStyle}>
+          Use your device to finish creating your Meal Planner account. You can
+          review your household invitation afterwards.
+        </Text>
+        <Action label="Create passkey" url={mail.url} />
+        <Text style={noteStyle}>
+          This link expires in 10 minutes. If you did not request it, ignore
+          this email.
+        </Text>
+      </EmailFrame>
+    ),
+    subject: "Create your Meal Planner passkey",
+    to: mail.email,
+  });
 
 export interface PasswordResetMail {
   readonly email: EmailAddress;

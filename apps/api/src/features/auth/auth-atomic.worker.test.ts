@@ -32,6 +32,7 @@ const fixture = () => {
   const mails: { readonly url: string }[] = [];
   let failure: "before" | "after" | undefined;
   const auth = makeMealPlannerAuth({
+    allowPasswordSignup: true,
     baseURL,
     database,
     outputFence: async (_input, canonical) => {

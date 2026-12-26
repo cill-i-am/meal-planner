@@ -75,3 +75,38 @@ it("rejects conflicting historical account identities without discarding either 
     database.close();
   }
 });
+
+it("adds passkeys without changing account access or sharing credentials between users", () => {
+  const database = existingDatabase();
+  try {
+    database.exec(migrationSql(upgrade));
+    database.exec(migrationSql("20261023094614_oauth_provider"));
+    database.exec(`
+      INSERT INTO organization (id, name, slug, created_at) VALUES ('family', 'Test', 'family', 1);
+      INSERT INTO member (id, organization_id, user_id, role, created_at)
+        VALUES ('membership', 'family', 'account-owner', 'owner', 1);
+      INSERT INTO user (id, name, email) VALUES ('other', 'Other', 'other@example.invalid');
+    `);
+    const identity = () => ({
+      user: database.prepare("SELECT * FROM user ORDER BY id").all(),
+      account: database.prepare("SELECT * FROM account").all(),
+      session: database.prepare("SELECT * FROM session").all(),
+      organization: database.prepare("SELECT * FROM organization").all(),
+      member: database.prepare("SELECT * FROM member").all(),
+    });
+    const before = identity();
+    database.exec(migrationSql("20261226180224_account_passkeys"));
+    expect(identity()).toEqual(before);
+
+    const addKey = database.prepare(`
+      INSERT INTO passkey (id, user_id, credential_id, public_key, counter, device_type, backed_up)
+      VALUES (?, ?, 'same-credential', 'synthetic-key', 0, 'singleDevice', 0)
+    `);
+    addKey.run("first", "account-owner");
+    expect(() => addKey.run("second", "other")).toThrow(
+      /UNIQUE constraint failed: passkey\.credential_id/u
+    );
+  } finally {
+    database.close();
+  }
+});

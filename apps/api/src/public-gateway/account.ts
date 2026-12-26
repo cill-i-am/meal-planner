@@ -5,6 +5,7 @@ import {
   parseAuthorizationRequest,
   permissionDescriptions,
 } from "./authorization-request.js";
+import { accountStyle, passkeyAction } from "./passkey-page.js";
 
 const Session = Schema.Struct({
   user: Schema.Struct({ email: Schema.String, id: Schema.String }),
@@ -21,14 +22,21 @@ const escape = (value: string) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 
-const page = (title: string, body: string, status = 200) =>
-  new Response(
-    `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} · Meal Planner</title><main><h1>${title}</h1>${body}</main></html>`,
+const page = (
+  title: string,
+  body: string,
+  status = 200,
+  action?: "login" | "enroll",
+  owner = ""
+) => {
+  const nonce = crypto.randomUUID().replaceAll("-", "");
+  const button = action ? passkeyAction(action === "enroll", nonce) : "";
+  return new Response(
+    `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} · Meal Planner</title><style nonce="${nonce}">${accountStyle}</style><main data-owner="${escape(owner)}"><small>Meal Planner</small><h1>${title}</h1>${button}${body}</main></html>`,
     {
       headers: {
         "cache-control": "private, no-store",
-        "content-security-policy":
-          "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+        "content-security-policy": `default-src 'none'; frame-ancestors 'none'; base-uri 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; connect-src 'self'`,
         "content-type": "text/html; charset=utf-8",
         "referrer-policy": "same-origin",
         "x-robots-tag": "noindex",
@@ -36,6 +44,7 @@ const page = (title: string, body: string, status = 200) =>
       status,
     }
   );
+};
 
 const input = (
   label: string,
@@ -64,12 +73,14 @@ const accountForms = {
     title: "Reset password",
   },
   "/signup": {
-    endpoint: "/sign-up/email",
-    fields:
-      input("Name", "name", "text", "name") +
-      email +
-      input("Password", "password", "password", "new-password"),
-    title: "Create account",
+    endpoint: "/passkey/request-enrollment",
+    fields: `<p>Enter the email address on your household invitation. We’ll send you a link to create a passkey.</p>${input(
+      "Name",
+      "name",
+      "text",
+      "name"
+    )}${email}`,
+    title: "Set up your account",
   },
 } as const;
 
@@ -215,12 +226,74 @@ const accountPayload = (
       redirectTo: `${url.origin}/reset-password`,
     };
   }
+  if (path === "/signup") {
+    return { email: form.get("email"), name: form.get("name") };
+  }
   return {
     email: form.get("email"),
-    name: path === "/signup" ? form.get("name") : undefined,
     oauth_query: query ? query.slice(1) : undefined,
     password: form.get("password"),
   };
+};
+
+const enrollmentPage = async (api: MealPlannerApiService, request: Request) => {
+  const response = await authRequest(api, request, "/get-session");
+  if (!response.ok) {
+    return unavailable();
+  }
+  const account = Schema.decodeUnknownSync(Schema.NullOr(Session))(
+    await response.json()
+  );
+  const hint = account
+    ? `Add a passkey for ${escape(account.user.email)}.`
+    : "Use the link sent to your invited email address.";
+  return page(
+    "Create a passkey",
+    `<p>${hint}</p><p><a href="/login">Sign in</a> · <a href="/signup">Request a new link</a></p>`,
+    200,
+    "enroll",
+    account?.user.id
+  );
+};
+
+const accountPage = (path: keyof typeof accountForms, query: string) => {
+  const entry = accountForms[path];
+  const label = path === "/signup" ? "Send setup link" : entry.title;
+  const form = `<form method="post">${entry.fields}<button>${label}</button></form>`;
+  if (path === "/login") {
+    return page(
+      entry.title,
+      `<details><summary>Use an existing password</summary>${form}<p><a href="/forgot-password">Forgot password?</a></p></details><p><a href="/signup${escape(query)}">Set up an invited account</a></p>`,
+      200,
+      "login"
+    );
+  }
+  return page(
+    entry.title,
+    form +
+      (path === "/signup"
+        ? `<p><a href="/login${escape(query)}">Already have an account? Sign in</a></p>`
+        : "")
+  );
+};
+
+const accountFailure = (
+  path: keyof typeof accountForms,
+  status: number,
+  query: string
+) => {
+  if (path === "/signup" && status === 503) {
+    return page(
+      "Account setup is unavailable",
+      `<p>We can’t send setup emails right now. No account was created. Try again later.</p><a href="/login${escape(query)}">Sign in to an existing account</a>`,
+      503
+    );
+  }
+  return page(
+    accountForms[path].title,
+    "The request could not be completed. Return to the previous page to try again.",
+    status
+  );
 };
 
 export const handleAccountRequest = async (
@@ -229,6 +302,9 @@ export const handleAccountRequest = async (
 ) => {
   const url = new URL(request.url);
   const path = url.pathname;
+  if (path === "/enroll" && request.method === "GET") {
+    return enrollmentPage(api, request);
+  }
   if (!isAccountPath(path) && path !== "/oauth/consent") {
     return new Response(null, { status: 404 });
   }
@@ -254,14 +330,7 @@ export const handleAccountRequest = async (
   const entry = accountForms[path];
   const query = url.searchParams.has("sig") ? url.search : "";
   if (request.method === "GET") {
-    const links =
-      path === "/login"
-        ? `<p><a href="/signup${escape(query)}">Create account</a> · <a href="/forgot-password">Forgot password?</a></p>`
-        : "";
-    return page(
-      entry.title,
-      `<form method="post">${entry.fields}<button>${entry.title}</button></form>${links}`
-    );
+    return accountPage(path, query);
   }
   const form = await request.formData();
   const response = await authRequest(
@@ -271,13 +340,15 @@ export const handleAccountRequest = async (
     accountPayload(path, form, url, query)
   );
   if (!response.ok) {
+    return accountFailure(path, response.status, query);
+  }
+  if (path === "/signup") {
     return page(
-      entry.title,
-      "The request could not be completed. Return to the previous page to try again.",
-      response.status
+      "Check your email",
+      `<p>If you have a pending invitation and no account, use the link in your email within ten minutes. If no email arrives, check the invited address and try again later.</p><a href="/login${escape(query)}">Sign in with a passkey</a>`
     );
   }
-  if (query && (path === "/login" || path === "/signup")) {
+  if (query && path === "/login") {
     const redirect = Schema.decodeUnknownSync(Redirect)(await response.json());
     return continueTo(redirect.url, response);
   }
@@ -285,7 +356,7 @@ export const handleAccountRequest = async (
     entry.title,
     path === "/forgot-password"
       ? "Check your email for a password reset link."
-      : "Return to your connected app to continue."
+      : 'Return to your connected app to continue. <p><a href="/enroll">Add a passkey</a></p>'
   );
   for (const cookie of response.headers.getSetCookie()) {
     result.headers.append("set-cookie", cookie);
