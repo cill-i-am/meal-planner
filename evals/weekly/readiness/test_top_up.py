@@ -145,15 +145,42 @@ class TopUp(unittest.TestCase):
             for detail in ("rice", "salt", "sku-17"):
                 self.assertIn(detail, report["issues"][0])
 
+    def test_snapshot_bounds_and_recovery(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            roster = root / "roster.json"
+            ids = [f"meal-{i}" for i in range(1, 8)]
+            roster.write_text(json.dumps(ids))
+            good = root / "confirmed.json"
+            good.write_text(json.dumps(dict(self.brief(roster, "--delivery-form"), confirmed=True)))
+            bad = root / "broken.json"
+            bad.write_text("{")
+            flag = "--delivery-snapshot"
+            reports = self.brief(roster, flag, bad, *([flag, good] * 31), code=1)
+            self.assertEqual(len(reports), 32)
+            self.assertEqual(reports[0]["status"], "needs-input")
+            self.assertNotIn("topUp", reports[0])
+            self.assertEqual(reports[1], self.brief(roster, "--delivery", good))
+            self.assertTrue(all(report == reports[1] for report in reports[1:]))
+            for args in [[flag, good] * 33, [flag, good, "--delivery", good],
+                         [flag, good, "--delivery-form"], ["--delivery", good] * 2]:
+                stopped = self.brief(roster, *args, code=1)
+                self.assertEqual(stopped["status"], "needs-input")
+                self.assertNotIn("topUp", stopped)
+            roster.write_text(json.dumps([*ids[:-1], "another-meal"]))
+            stopped = self.brief(roster, flag, good, code=1)
+            self.assertIn("meal-7", " ".join(stopped["issues"]))
+            self.assertNotIn("topUp", stopped)
+
     def test_delivery_paths(self):
         states, events = set(), set()
         traces = list(paths())
         self.assertEqual(len(traces), 5)
+        self.assertEqual(sum(map(len, traces)), 24)
         for trace in traces:
             with self.subTest(trace=trace), TemporaryDirectory() as directory:
                 roster = Path(directory) / "roster.json"
                 roster.write_text(json.dumps([f"meal-{i}" for i in range(1, 8)]))
-                delivery = Path(directory) / "delivery.json"
                 form: Form = self.brief(roster, "--delivery-form")
                 self.assertIs(form["confirmed"], False)
                 self.assertEqual(form["retailerId"], "market")
@@ -162,15 +189,21 @@ class TopUp(unittest.TestCase):
                                       [("rice", 9), ("salt", 1)])
                 state: State = "draft"
                 states.add(state)
-                for event in trace:
+                snapshots, expected = [], []
+                for index, event in enumerate(trace):
                     edit(form, event)
+                    delivery = Path(directory) / f"delivery-{index}.json"
                     delivery.write_text(json.dumps(form))
+                    snapshots.extend(["--delivery-snapshot", delivery])
                     state = TRANSITIONS[state][event]
-                    report = self.brief(roster, "--delivery", delivery, code=int(state == "blocked"))
-                    with self.subTest(event=event, state=state):
-                        self.check_result(state, report)
+                    expected.append(state)
                     states.add(state)
                     events.add(event)
+                reports = self.brief(roster, *snapshots, code=int("blocked" in expected))
+                self.assertEqual(len(reports), len(trace))
+                for event, state, report in zip(trace, expected, reports):
+                    with self.subTest(event=event, state=state):
+                        self.check_result(state, report)
         self.assertEqual(states, set(get_args(State)))
         self.assertEqual(events, set(get_args(Event)))
 
