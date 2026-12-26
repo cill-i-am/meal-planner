@@ -1,6 +1,4 @@
-import { Schema } from "effect";
-
-import { DecideMealPlanPayload } from "./meal-plan.js";
+import * as Schema from "effect/Schema";
 
 const Slug = Schema.String.pipe(
   Schema.check(
@@ -104,13 +102,6 @@ export const GroceryDelivery = Schema.Struct({
 });
 
 export type GroceryDelivery = typeof GroceryDelivery.Type;
-export const GroceryReviewPayload = Schema.Struct({
-  ...GroceryInputs.fields,
-  expectedRevision: DecideMealPlanPayload.fields.expectedRevision,
-  delivery: Schema.optionalKey(GroceryDelivery),
-}).pipe(Schema.annotate({ parseOptions: { onExcessProperty: "error" } }));
-export type GroceryReviewPayload = typeof GroceryReviewPayload.Type;
-
 const GroceryLine = Schema.Struct({
   lineId: stapleId,
   label: Schema.String,
