@@ -277,6 +277,25 @@ const accountPage = (path: keyof typeof accountForms, query: string) => {
   );
 };
 
+const accountFailure = (
+  path: keyof typeof accountForms,
+  status: number,
+  query: string
+) => {
+  if (path === "/signup" && status === 503) {
+    return page(
+      "Account setup is unavailable",
+      `<p>We can’t send setup emails right now. No account was created. Try again later.</p><a href="/login${escape(query)}">Sign in to an existing account</a>`,
+      503
+    );
+  }
+  return page(
+    accountForms[path].title,
+    "The request could not be completed. Return to the previous page to try again.",
+    status
+  );
+};
+
 export const handleAccountRequest = async (
   request: Request,
   api: MealPlannerApiService
@@ -321,16 +340,12 @@ export const handleAccountRequest = async (
     accountPayload(path, form, url, query)
   );
   if (!response.ok) {
-    return page(
-      entry.title,
-      "The request could not be completed. Return to the previous page to try again.",
-      response.status
-    );
+    return accountFailure(path, response.status, query);
   }
   if (path === "/signup") {
     return page(
       "Check your email",
-      `<p>If you have a pending invitation and no account, use the link in your email within ten minutes. Then return here to sign in.</p><a href="/login${escape(query)}">Sign in with a passkey</a>`
+      `<p>If you have a pending invitation and no account, use the link in your email within ten minutes. If no email arrives, check the invited address and try again later.</p><a href="/login${escape(query)}">Sign in with a passkey</a>`
     );
   }
   if (query && path === "/login") {

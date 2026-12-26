@@ -269,6 +269,50 @@ describe("Alchemy Better Auth on D1", () => {
       Effect.runPromise
     ));
 
+  it("keeps invitation status private and leaves no usable link when mail is unavailable", () =>
+    Effect.gen(function* unavailableMail() {
+      const email = `${crypto.randomUUID()}@example.test`;
+      yield* inviteRecipient(yield* makeAuth(), email);
+      const disabled = yield* makeAuth({ allowPasswordSignup: false });
+      let failedLink = "";
+      const failing = yield* makeAuth({
+        allowPasswordSignup: false,
+        sendPasskeyEnrollmentEmail: (mail) => {
+          failedLink = mail.url;
+          return Promise.reject(new Error("Delivery failed"));
+        },
+      });
+      for (const [service, expected, ip] of [
+        [disabled, 503, "192.0.2.91"],
+        [failing, 200, "192.0.2.92"],
+      ] as const) {
+        const responses: string[] = [];
+        for (const address of [email, "uninvited@example.test"]) {
+          const request = authRequest("/passkey/request-enrollment", {
+            email: address,
+            name: "New member",
+          });
+          request.headers.set("cf-connecting-ip", ip);
+          const response = HttpServerResponse.toWeb(
+            yield* service.fetchHttpEffect(request)
+          );
+          expect(response.status).toBe(expected);
+          responses.push(yield* Effect.promise(() => response.text()));
+        }
+        expect(responses[0]).toBe(responses[1]);
+      }
+      const token = new URL(failedLink).hash.slice(1);
+      expect(token).not.toBe("");
+      const options = requestOptions("register", {
+        "x-meal-planner-enrollment": token,
+      });
+      expect((yield* failing.fetchHttpEffect(options)).status).toBe(403);
+    }).pipe(
+      Effect.scoped,
+      Effect.provideService(RuntimeContext, testRuntimeContext),
+      Effect.runPromise
+    ));
+
   it("reports an unauthenticated API failure in the Effect error channel", () =>
     Effect.gen(function* typedApiFailure() {
       const auth = yield* makeAuth();

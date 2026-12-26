@@ -242,8 +242,10 @@ export default class MealPlannerApi extends Cloudflare.Worker<MealPlannerApi>()(
         );
         const auth = yield* makeAlchemyMealPlannerAuth({
           allowPasswordSignup: publicOrigin === "http://localhost:4399",
-          sendPasskeyEnrollmentEmail: async (mail) =>
-            sendEmail(await renderPasskeyEnrollmentMail(mail)),
+          ...(emailDeliveryEnabled && {
+            sendPasskeyEnrollmentEmail: async (mail) =>
+              sendEmail(await renderPasskeyEnrollmentMail(mail)),
+          }),
           baseURL: requestOrigin,
           database: authDatabase,
           delegatedAccessEnabled: publicOrigin !== "",

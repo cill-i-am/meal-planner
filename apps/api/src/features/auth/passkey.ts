@@ -90,7 +90,10 @@ export const enrollmentPlugin = (
         },
         async (ctx) => {
           if (!send) {
-            throw unavailable();
+            throw new APIError("SERVICE_UNAVAILABLE", {
+              code: "ENROLLMENT_EMAIL_UNAVAILABLE",
+              message: "Account setup email is unavailable.",
+            });
           }
           const email = Schema.decodeUnknownSync(EmailAddress)(
             ctx.body.email.toLowerCase()
@@ -101,8 +104,9 @@ export const enrollmentPlugin = (
           );
           if (invitationId) {
             const token = randomUUID();
+            const identifier = enrollmentKey(token);
             await ctx.context.internalAdapter.createVerificationValue({
-              identifier: enrollmentKey(token),
+              identifier,
               value: JSON.stringify({
                 email,
                 name: ctx.body.name,
@@ -110,7 +114,14 @@ export const enrollmentPlugin = (
               }),
               expiresAt: new Date(Date.now() + 10 * 60 * 1000),
             });
-            await send({ email, url: `${baseURL}/enroll#${token}` });
+            try {
+              await send({ email, url: `${baseURL}/enroll#${token}` });
+            } catch {
+              await ctx.context.internalAdapter.deleteVerificationByIdentifier(
+                identifier
+              );
+              ctx.context.logger.warn("Passkey setup email delivery failed.");
+            }
           }
           return ctx.json({ status: true });
         }
