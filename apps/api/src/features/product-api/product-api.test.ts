@@ -72,6 +72,25 @@ describe("shared public contracts", () => {
     expect(tool?._meta.securitySchemes).toEqual([{ scopes, type: "oauth2" }]);
   });
 
+  it("isolates nested tool schemas and filters each listing by current scopes", () => {
+    const full = toolDefinitions({ permits: () => true });
+    expect(full.some(({ name }) => name === "families_create")).toBe(true);
+    const shared = full.find(({ name }) => name === "households_current");
+    if (shared === undefined) {
+      throw new Error("Missing current household tool");
+    }
+    const expected = structuredClone(shared);
+    Object.assign(shared.inputSchema.$defs, { injected: { type: "number" } });
+    shared._meta.securitySchemes.length = 0;
+
+    const readOnly = toolDefinitions({
+      permits: (scopes) =>
+        scopes.every((scope) => scope === "meal-planner:read"),
+    });
+    expect(readOnly.find(({ name }) => name === shared.name)).toEqual(expected);
+    expect(readOnly.some(({ name }) => name === "families_create")).toBe(false);
+  });
+
   it("requires explicit family context and forwards only authorized protocol fields", async () => {
     const parent = new Request("https://ceird.app/mcp", {
       headers: {
