@@ -17,7 +17,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
 import { Data, Effect, Exit, Fiber, Schema, Scope } from "effect";
-import { Miniflare } from "miniflare";
+import type { Miniflare } from "miniflare";
 
 import { pricedTokenUsage } from "../../apps/api/src/features/imports/import-provider-kernel.js";
 import { makeProviderAccountingDatabase } from "../../apps/api/src/features/provider-accounting/provider-accounting.database.js";
@@ -284,6 +284,7 @@ export const createAccountedEvaluationTransport = async (
     maximumReservedMicroUsd: 1_000_000,
     ...options,
   });
+  const miniflare = await import("miniflare");
   const rootDirectory = path.resolve(configuration.rootDirectory);
   await mkdir(path.join(rootDirectory, "bridge"), {
     mode: 0o700,
@@ -312,7 +313,7 @@ export const createAccountedEvaluationTransport = async (
     await lock.writeFile(
       JSON.stringify({ pid: process.pid, runId: configuration.runId })
     );
-    runtime = new Miniflare({
+    runtime = new miniflare.Miniflare({
       cf: false,
       resourcePersistencePath: path.join(rootDirectory, "ledger"),
       telemetry: { enabled: false },
