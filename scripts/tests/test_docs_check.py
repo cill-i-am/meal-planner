@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parents[1] / "check-docs.py"
 SPEC = importlib.util.spec_from_file_location("docs_check", SCRIPT)
@@ -103,6 +104,19 @@ class DocumentationCheckTests(unittest.TestCase):
         self.write("node_modules/foo/README.md", "[Broken](absent.md)\n")
         self.write("README.md", "# Actual source\n")
         self.assertEqual(self.errors(), [])
+
+    def test_explicit_heading_in_excluded_directory_is_still_checked(self):
+        self.write("docs/node_modules/pkg/info.md", "# API\n[Ignored](missing.md)\n")
+        self.write(".draft.md", "[OK](docs/node_modules/pkg/info.md#api)\n[Bad](docs/node_modules/pkg/info.md#other)\n")
+        self.assertEqual(CHECKER.check(self.root), (
+            [".draft.md:2: missing heading: docs/node_modules/pkg/info.md#other"], 1
+        ))
+
+    def test_heading_checks_reuse_the_source_already_read(self):
+        self.write("README.md", "# Guide\n[Top](#guide)\n")
+        with patch.object(Path, "read_text", autospec=True, side_effect=Path.read_text) as read:
+            self.assertEqual(CHECKER.check(self.root), ([], 1))
+            read.assert_called_once()
 
     def test_empty_repository_does_not_require_project_guidance(self):
         self.assertEqual(CHECKER.check(self.root), ([], 0))

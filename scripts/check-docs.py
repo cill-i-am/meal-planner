@@ -8,7 +8,9 @@ an agent read a page or whether a documented product claim is true.
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import html
+import os
 import re
 import sys
 import unicodedata
@@ -95,7 +97,11 @@ def links(source: str) -> list[tuple[int, str]]:
 
 
 def markdown_files(root: Path) -> list[Path]:
-    return sorted(p for p in root.rglob("*.md") if not (set(p.relative_to(root).parts) & EXCLUDED))
+    paths = []
+    for folder, dirs, files in os.walk(root):
+        dirs[:] = [name for name in dirs if name not in EXCLUDED]
+        paths.extend(Path(folder) / name for name in fnmatch.filter(dirs + files, "*.md"))
+    return sorted(paths)
 
 
 def check(root: Path) -> tuple[list[str], int]:
@@ -124,7 +130,8 @@ def check(root: Path) -> tuple[list[str], int]:
                 errors.append(f"{name}:{line}: missing target: {raw}"); continue
             if url.fragment and target.is_file() and target.suffix == ".md":
                 if target not in cache:
-                    cache[target] = anchors(contents.get(target, target.read_text(encoding="utf-8")))
+                    target_source = contents[target] if target in contents else target.read_text(encoding="utf-8")
+                    cache[target] = anchors(target_source)
                 if unquote(url.fragment) not in cache[target]:
                     errors.append(f"{name}:{line}: missing heading: {raw}")
     return errors, len(files)
