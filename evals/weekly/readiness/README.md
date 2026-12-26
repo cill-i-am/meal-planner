@@ -42,6 +42,12 @@ python3 -B evals/weekly/readiness/test_top_up.py
 
 Each remaining line shows weekly packs minus received packs plus extra packs. An empty `topUp` means everything was covered. A new shop uses standing choices only. The comparison never infers stock, changes a preference or sends an order. If the weekly file changes, even just formatting, regenerate and recheck the form. Identical weekly files still need their own delivery confirmation each week.
 
+To compare up to 32 full versions of the same delivery, supply each snapshot separately. The command checks the week and roster once. If they pass, it prints an array of independent reports in argument order and exits 1 if any version needs input.
+
+```sh
+node --import tsx evals/weekly/readiness/brief.ts week.json --roster roster.json --delivery-snapshot before.json --delivery-snapshot after.json
+```
+
 The [bounded model](top_up.json) follows split delivery, retry, conflict, repair, completion and extra needs. It tries each edit at most once per path. It does not simulate concurrent updates or a persistent delivery history.
 
 ## Frozen synthetic examples

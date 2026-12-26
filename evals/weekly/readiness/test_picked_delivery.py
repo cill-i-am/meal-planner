@@ -26,6 +26,10 @@ def paths():
     yield "keep_b", "keep_a", "contradict", "correct", "retry"
 
 
+def needs_input(state: State) -> bool:
+    return state not in ("only_c", "a_and_c")
+
+
 class PickedDelivery(unittest.TestCase):
     def setUp(self):
         folder = TemporaryDirectory()
@@ -49,10 +53,12 @@ class PickedDelivery(unittest.TestCase):
 
     def observe(self, rows, state: State, *, confirmed=True):
         self.file.write_text(json.dumps(dict(self.form, confirmed=confirmed, received=rows)))
-        blocked = state not in ("only_c", "a_and_c")
-        result = self.call("--delivery", self.file, blocked=blocked)
+        result = self.call("--delivery", self.file, blocked=needs_input(state))
+        self.check_result(state, result)
+
+    def check_result(self, state: State, result: dict):
         self.assertEqual(result["pantryStock"], "unknown")
-        if blocked:
+        if needs_input(state):
             self.assertEqual(result["status"], "needs-input")
             self.assertTrue({"topUp", "totalPacks", "received"}.isdisjoint(result))
             issue = " ".join(result["issues"])
@@ -75,11 +81,21 @@ class PickedDelivery(unittest.TestCase):
         self.assertEqual(diagram["initial"], "unconfirmed")
         self.assertEqual({k: v["on"] for k, v in diagram["states"].items()}, MODEL)
         states, edges = set(), set()
+        snapshots, expected = [], []
+
+        def capture(rows, state: State, prefix):
+            path = self.file.with_name(f"delivery-{len(expected)}.json")
+            path.write_text(json.dumps(dict(self.form, confirmed=True, received=rows)))
+            snapshots.extend(["--delivery-snapshot", path])
+            expected.append((prefix, state))
+
         a, b, _ = self.rows
-        for trace in paths():
+        traces = list(paths())
+        self.assertEqual(len(traces), 4)
+        for trace in traces:
             rows = self.rows.copy()
             state: State = "unconfirmed"
-            self.observe(rows, state)
+            capture(rows, state, ())
             states.add(state)
             for i, event in enumerate(trace):
                 with self.subTest(prefix=trace[:i + 1]):
@@ -92,10 +108,16 @@ class PickedDelivery(unittest.TestCase):
                     else:
                         rows = list(reversed(rows + rows))
                     target = MODEL[state][event]
-                    self.observe(rows, target)
+                    capture(rows, target, trace[:i + 1])
                     edges.add((state, event, target))
                     states.add(target)
                     state = target
+        self.assertEqual(len(expected), 18)
+        reports = self.call(*snapshots, blocked=any(needs_input(s) for _, s in expected))
+        self.assertEqual(len(reports), len(expected))
+        for (prefix, state), report in zip(expected, reports):
+            with self.subTest(prefix=prefix, state=state):
+                self.check_result(state, report)
         self.assertEqual(states, set(get_args(State)))
         self.assertEqual(edges, {(s, e, t) for s, moves in MODEL.items() for e, t in moves.items()})
         self.assertEqual({e for _, e, _ in edges}, set(get_args(Edit)))
