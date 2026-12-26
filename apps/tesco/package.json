@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "tsc -p tsconfig.json --noEmit",
+    "check": "node ../../scripts/tsrs.ts -p tsconfig.json --noEmit",
     "test": "vitest run src",
     "test:runtime": "tsx scripts/tesco-worker-runtime-smoke.ts"
   },
