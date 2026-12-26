@@ -26,7 +26,7 @@
     "./sources/source-session": "./src/sources/import-source-session.ts"
   },
   "scripts": {
-    "check": "tsc -p tsconfig.json --noEmit",
+    "check": "node ../../scripts/tsrs.ts -p tsconfig.json --noEmit",
     "test": "vitest run src"
   },
   "dependencies": {

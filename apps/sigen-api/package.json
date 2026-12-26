@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json --noEmit",
-    "check": "tsc -p tsconfig.json --noEmit",
+    "check": "node ../../scripts/tsrs.ts -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
   "dependencies": {

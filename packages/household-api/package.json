@@ -7,7 +7,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "check": "tsc -p tsconfig.json --noEmit",
+    "check": "node ../../scripts/tsrs.ts -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
